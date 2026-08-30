@@ -1,0 +1,187 @@
+/* ============================================================
+   Salt Studio 공통 컴포넌트 스타일 (헤더 / 내비게이션 / 푸터)
+   - 모든 페이지에서 이 파일 하나만 수정하면 헤더·푸터가 함께 바뀝니다.
+   - 마크업은 assets/site.js 가 주입합니다.
+   ============================================================ */
+
+/* --- 헤더 --- */
+.site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 30px 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    transition: background-color 0.4s ease, padding 0.4s ease, border-color 0.4s ease;
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+}
+
+/* 서브 페이지(data-site-header="solid")는 처음부터 배경이 채워진 상태 */
+.site-header.is-solid,
+.site-header.scrolled {
+    background-color: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+.site-header.scrolled { padding: 20px 5vw; }
+
+.site-logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: #f0f0f0;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* --- 내비게이션 (PC) --- */
+.site-nav ul {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.site-nav a {
+    display: block;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #f0f0f0;
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+.site-nav a:hover,
+.site-nav a:focus-visible { opacity: 1; }
+.site-nav a.is-active { opacity: 1; }
+
+/* --- 햄버거 버튼 (모바일 전용) --- */
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1001;
+}
+.nav-toggle-bar {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: #f0f0f0;
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+/* 투명 헤더(메인 히어로 위)에서도 로고와 버튼이 묻히지 않도록 */
+.site-header:not(.is-solid):not(.scrolled) .site-logo { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+.site-header:not(.is-solid):not(.scrolled) .nav-toggle-bar { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+
+/* --- 푸터 --- */
+.site-footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    color: #666;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+.site-footer p { margin: 0; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: #aaa; }
+
+/* ============================================================
+   모바일 (<= 768px) : 햄버거 버튼 + 전체 화면 메뉴
+   ============================================================ */
+@media (max-width: 768px) {
+    .site-header { padding: 18px 5vw; }
+    .site-header.scrolled { padding: 14px 5vw; }
+    .site-logo { font-size: 1.35rem; }
+
+    .nav-toggle { display: flex; }
+
+    .site-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(10, 10, 10, 0.97);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-12px);
+        transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+        z-index: 999;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .site-nav ul {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        padding: 0 10vw;
+        text-align: center;
+    }
+    .site-nav li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .site-nav a {
+        padding: 20px 0;
+        font-size: 1.05rem;
+        letter-spacing: 3px;
+        opacity: 0.85;
+    }
+    .site-nav a.is-active { opacity: 1; color: #fff; }
+
+    /* 메뉴 열림 상태 */
+    body.nav-open { overflow: hidden; }
+    body.nav-open .site-nav {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+    /* 메뉴가 열리면 헤더 배경을 비워 전체화면 오버레이가 그대로 보이도록 한다.
+       backdrop-filter 는 반드시 함께 해제 — 값이 남아 있으면 헤더가 자식
+       position:fixed 요소의 기준 블록이 되어 오버레이가 헤더 안에 갇힌다. */
+    body.nav-open .site-header,
+    body.nav-open .site-header.is-solid,
+    body.nav-open .site-header.scrolled {
+        background-color: transparent;
+        border-bottom-color: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    /* 햄버거 -> X 모션 */
+    body.nav-open .nav-toggle-bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    body.nav-open .nav-toggle-bar:nth-child(2) { opacity: 0; }
+    body.nav-open .nav-toggle-bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    .site-footer { padding: 45px 20px; font-size: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-nav,
+    .nav-toggle-bar,
+    .site-nav a { transition: none; }
+}
