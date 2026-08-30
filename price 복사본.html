@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price - Salt Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 기본 및 공통 스타일 (메인과 동일) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0a0a0a; color: #f0f0f0; line-height: 1.6; overflow-x: hidden; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; font-weight: 400; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- 헤더 --- */
+        header { position: fixed; top: 0; left: 0; width: 100%; padding: 30px 5vw; display: flex; justify-content: space-between; align-items: center; z-index: 1000; transition: all 0.4s ease; background-color: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo { font-size: 1.8rem; letter-spacing: 2px; }
+        nav ul { display: flex; gap: 40px; }
+        nav ul li a { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.7; transition: opacity 0.3s; }
+        nav ul li a:hover { opacity: 1; }
+
+        /* --- 서브페이지 상단 비주얼 --- */
+        .sub-hero { height: 40vh; display: flex; align-items: center; justify-content: center; position: relative; background: url('photo/Untitled-2.png') center/cover no-repeat; margin-top: 80px; }
+        .sub-hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1; }
+        .sub-hero h1 { position: relative; z-index: 2; font-size: 3rem; letter-spacing: 5px; }
+
+        /* --- 공통 레이아웃 --- */
+        section { padding: 100px 5vw; max-width: 1600px; margin: 0 auto; }
+        .section-title { font-size: 2.5rem; margin-bottom: 60px; text-align: center; letter-spacing: 2px; }
+        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- 4. 상품 소개 (Packages) --- */
+        .packages { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+        .package-card { flex: 1; min-width: 300px; max-width: 400px; border: 1px solid rgba(255,255,255,0.1); padding: 50px 30px; text-align: center; transition: transform 0.3s, border-color 0.3s; }
+        .package-card:hover { transform: translateY(-10px); border-color: rgba(255,255,255,0.5); }
+        .package-card h3 { font-size: 1.5rem; margin-bottom: 15px; }
+        .package-card .price { font-size: 1.2rem; margin-bottom: 30px; color: #aaa; }
+        .package-card ul { text-align: left; margin-bottom: 40px; }
+        .package-card ul li { margin-bottom: 10px; font-size: 0.9rem; color: #ccc; font-weight: 300; }
+        .package-card ul li::before { content: '— '; }
+
+        /* --- 푸터 --- */
+        footer { text-align: center; padding: 60px 20px; border-top: 1px solid rgba(255,255,255,0.05); color: #666; font-size: 0.8rem; letter-spacing: 1px; }
+
+        /* --- 반응형 --- */
+        @media (max-width: 768px) {
+            nav ul { display: none; }
+            .sub-hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="header">
+        <a href="index.html" class="logo">소금 스튜디오</a>
+        <nav>
+            <ul>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#gallery">Photography</a></li>
+                <li><a href="index.html#video">Videography</a></li>
+                <li><a href="price.html">Price</a></li>
+                <li><a href="news.html">News</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="sub-hero">
+        <h1 class="fade-in">PRICE & PACKAGES</h1>
+    </div>
+
+    <section id="packages">
+        <div class="packages fade-in">
+            <div class="package-card">
+                <h3>PORTRAIT</h3>
+                <div class="price">₩ 350,000</div>
+                <ul>
+                    <li>1시간 촬영 진행</li>
+                    <li>2가지 컨셉 스타일링</li>
+                    <li>정밀 보정본 5장 제공</li>
+                    <li>원본 데이터 전체 제공 (색감 보정)</li>
+                </ul>
+            </div>
+            <div class="package-card">
+                <h3>WEDDING ART</h3>
+                <div class="price">₩ 1,200,000</div>
+                <ul>
+                    <li>하프데이 (4시간) 야외/실내 촬영</li>
+                    <li>의상 3벌 교체 가능</li>
+                    <li>정밀 보정본 20장 & 고급 액자 1개</li>
+                    <li>시네마틱 영상 스케치 1분 제공</li>
+                </ul>
+            </div>
+            <div class="package-card">
+                <h3>COMMERCIAL</h3>
+                <div class="price">Custom Pricing</div>
+                <ul>
+                    <li>브랜드 룩북 및 제품 촬영</li>
+                    <li>아트 디렉팅 및 기획 포함</li>
+                    <li>온/오프라인 상업용 라이선스</li>
+                    <li>상세 견적은 별도 문의</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 SALT STUDIO. All rights reserved. | Seoul, South Korea</p>
+    </footer>
+
+    <script>
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            });
+        }, appearOptions);
+
+        fadeElements.forEach(el => appearOnScroll.observe(el));
+    </script>
+</body>
+</html>
