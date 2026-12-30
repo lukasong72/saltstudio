@@ -1,10 +1,117 @@
 /* ============================================================
-   Salt Studio 공통 컴포넌트 스타일 (헤더 / 내비게이션 / 푸터)
-   - 모든 페이지에서 이 파일 하나만 수정하면 헤더·푸터가 함께 바뀝니다.
-   - 마크업은 assets/site.js 가 주입합니다.
+   Salt Studio 공통 스타일
+   - 헤더 / 내비게이션 / 푸터 (마크업은 assets/site.js 가 주입)
+   - 모든 페이지 공통 기본값, 접근성, 등장 모션, 스크롤 잠금
+   - 색 · 폰트 · 크기는 기존 디자인 값 그대로 유지합니다.
    ============================================================ */
 
-/* --- 헤더 --- */
+/* --- 토큰 (디자인 값은 기존과 동일, 모션 값만 정리) --- */
+:root {
+    --canvas: #0a0a0a;
+    --ink: #f0f0f0;
+    --gold: #eec10c;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);    /* 기본 감속 곡선 */
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* 화면 전환용 */
+    --dur-hover: 160ms;
+    --dur-ui: 240ms;
+    --dur-reveal: 620ms;   /* 한 번만 재생되는 등장: 짧고 또렷하게 */
+    --stagger: 40ms;
+
+    --sbw: 0px; /* 스크롤 잠금 시 사라지는 스크롤바 폭 (JS 가 갱신) */
+}
+
+/* --- 공통 기본값 (각 페이지에 중복돼 있던 리셋을 이곳으로 통합) --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    color-scheme: dark;              /* 스크롤바 · 기본 컨트롤을 어두운 테마로 */
+    scrollbar-color: #3a3a3a var(--canvas);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 90px;        /* 고정 헤더에 앵커 대상이 가려지지 않도록 */
+}
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: var(--canvas);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+    word-break: keep-all;            /* 한글은 어절 단위로 줄바꿈 */
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, .logo { font-family: 'Playfair Display', serif; font-weight: 400; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+img, video { max-width: 100%; }
+
+::selection { background-color: rgba(240, 240, 240, 0.9); color: var(--canvas); }
+
+/* 마우스 클릭으로 생긴 포커스에는 링을 숨기고, 키보드 포커스에만 표시 */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid rgba(240, 240, 240, 0.9); outline-offset: 3px; }
+
+/* 스크린리더 전용 텍스트 */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 본문 바로가기 (키보드 사용자용, 포커스될 때만 보임) */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 3000;
+    padding: 10px 18px;
+    background-color: var(--ink);
+    color: var(--canvas);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    transform: translateY(-200%);
+    transition: transform var(--dur-ui) var(--ease-out);
+}
+.skip-link:focus-visible { transform: none; outline-color: var(--ink); }
+/* 스크립트가 옮겨 준 포커스(본문·섹션·모달 자체)에는 테두리를 그리지 않음 */
+main:focus,
+[tabindex="-1"]:focus { outline: none; }
+
+/* --- 스크롤 잠금 (모달 · 라이트박스 · 모바일 메뉴) --- */
+html.is-locked { overflow: hidden; overscroll-behavior: none; }
+html.is-locked body { overflow: hidden; padding-right: var(--sbw); }
+html.is-locked .site-header { padding-right: calc(5vw + var(--sbw)); }
+
+/* ============================================================
+   등장 모션 (.fade-in)
+   - JS 가 동작할 때만 숨겼다가 보여 줍니다(html.js). JS 가 꺼져 있거나
+     실패해도 콘텐츠는 처음부터 보입니다.
+   - data-reveal-batch: 함께 화면에 들어온 요소끼리 순서대로 조금씩 늦게 등장
+   ============================================================ */
+.js .fade-in {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0); /* 크게 미끄러지지 않고 살짝 떠오르는 정도 */
+    transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out);
+    transition-delay: var(--d, 0ms);
+}
+.js .fade-in.visible { opacity: 1; transform: none; }
+
+/* ============================================================
+   헤더
+   ============================================================ */
 .site-header {
     position: fixed;
     top: 0;
@@ -15,7 +122,10 @@
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    transition: background-color 0.4s ease, padding 0.4s ease, border-color 0.4s ease;
+    transition:
+        background-color 0.4s var(--ease-out),
+        padding 0.4s var(--ease-out),
+        border-color 0.4s var(--ease-out);
     background-color: transparent;
     border-bottom: 1px solid transparent;
 }
@@ -38,7 +148,9 @@
     color: #f0f0f0;
     text-decoration: none;
     white-space: nowrap;
+    transition: opacity var(--dur-hover) var(--ease-out);
 }
+.site-logo:active { opacity: 0.7; }
 
 /* --- 내비게이션 (PC) --- */
 .site-nav ul {
@@ -49,6 +161,7 @@
     padding: 0;
 }
 .site-nav a {
+    position: relative;
     display: block;
     font-size: 0.85rem;
     text-transform: uppercase;
@@ -56,11 +169,41 @@
     color: #f0f0f0;
     text-decoration: none;
     opacity: 0.7;
-    transition: opacity 0.3s;
+    transition: opacity var(--dur-hover) var(--ease-out);
 }
-.site-nav a:hover,
 .site-nav a:focus-visible { opacity: 1; }
 .site-nav a.is-active { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover { opacity: 1; }
+    .site-logo:hover { opacity: 0.8; }
+}
+
+/* PC: 현재 위치 메뉴 아래에 얇은 선 (스크롤 위치를 따라 자연스럽게 이동) */
+@media (min-width: 769px) {
+    .site-nav a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 1.5px; /* 마지막 글자의 letter-spacing 보정 */
+        bottom: -6px;
+        height: 1px;
+        background-color: currentColor;
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform 0.3s var(--ease-out);
+    }
+    .site-nav a.is-active::after {
+        transform: scaleX(1);
+        transform-origin: left center;
+    }
+}
+
+/* 태블릿·가로 휴대폰(터치)에서 PC 메뉴 글자를 누르기 쉽도록 누르는 영역만 위아래로 확장 */
+@media (min-width: 769px) and (pointer: coarse) {
+    .site-nav a { padding-block: 11px; margin-block: -11px; }
+    .site-nav a::after { bottom: 5px; }
+}
 
 /* --- 햄버거 버튼 (모바일 전용) --- */
 .nav-toggle {
@@ -77,26 +220,34 @@
     background: transparent;
     cursor: pointer;
     z-index: 1001;
+    transition: scale var(--dur-hover) var(--ease-out);
 }
+.nav-toggle:active { scale: 0.92; }
 .nav-toggle-bar {
     display: block;
     width: 24px;
     height: 2px;
     background-color: #f0f0f0;
     border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.2s ease;
+    transition: transform 0.3s var(--ease-out), opacity 0.2s var(--ease-out);
 }
 
-/* 투명 헤더(메인 히어로 위)에서도 로고와 버튼이 묻히지 않도록 */
+/* 투명 헤더(메인 히어로 위)에서도 로고 · 메뉴 · 버튼이 밝은 사진에 묻히지 않도록 */
 .site-header:not(.is-solid):not(.scrolled) .site-logo { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
 .site-header:not(.is-solid):not(.scrolled) .nav-toggle-bar { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+@media (min-width: 769px) {
+    .site-header:not(.is-solid):not(.scrolled) .site-nav a { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+}
 
-/* --- 푸터 --- */
+/* ============================================================
+   푸터
+   ============================================================ */
 .site-footer {
     text-align: center;
     padding: 60px 20px;
+    padding-bottom: max(60px, calc(30px + env(safe-area-inset-bottom)));
     border-top: 1px solid rgba(255, 255, 255, 0.05);
-    color: #666;
+    color: #7a7a7a; /* 기존 #666 보다 한 톤 밝게: 글자 대비 기준(4.5:1) 충족 */
     font-size: 0.8rem;
     letter-spacing: 1px;
 }
@@ -108,8 +259,16 @@
    모바일 (<= 768px) : 햄버거 버튼 + 전체 화면 메뉴
    ============================================================ */
 @media (max-width: 768px) {
-    .site-header { padding: 18px 5vw; }
-    .site-header.scrolled { padding: 14px 5vw; }
+    html { scroll-padding-top: 72px; }
+
+    .site-header {
+        padding: 18px 5vw;
+        padding-top: max(18px, env(safe-area-inset-top));
+    }
+    .site-header.scrolled {
+        padding: 14px 5vw;
+        padding-top: max(14px, env(safe-area-inset-top));
+    }
     .site-logo { font-size: 1.35rem; }
 
     .nav-toggle { display: flex; }
@@ -130,7 +289,10 @@
         opacity: 0;
         visibility: hidden;
         transform: translateY(-12px);
-        transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+        transition:
+            opacity 0.35s var(--ease-out),
+            transform 0.35s var(--ease-out),
+            visibility 0.35s;
         z-index: 999;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -140,6 +302,7 @@
         flex-direction: column;
         gap: 0;
         width: 100%;
+        margin-block: auto; /* 화면보다 길어지면 위가 잘리지 않고 스크롤되도록 (가운데 정렬은 유지) */
         padding: 0 10vw;
         text-align: center;
     }
@@ -151,6 +314,19 @@
         opacity: 0.85;
     }
     .site-nav a.is-active { opacity: 1; color: #fff; }
+    .site-nav a:active { opacity: 0.6; }
+
+    /* 메뉴 항목이 위에서부터 차례로 내려앉듯 등장 */
+    .site-nav li {
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity 0.3s var(--ease-out), transform 0.45s var(--ease-out);
+    }
+    body.nav-open .site-nav li {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(60ms + var(--i, 0) * 45ms);
+    }
 
     /* 메뉴 열림 상태 */
     body.nav-open { overflow: hidden; }
@@ -176,12 +352,47 @@
     body.nav-open .nav-toggle-bar:nth-child(2) { opacity: 0; }
     body.nav-open .nav-toggle-bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
-    .site-footer { padding: 45px 20px; font-size: 0.75rem; }
+    .site-footer {
+        padding: 45px 20px;
+        padding-bottom: max(45px, calc(24px + env(safe-area-inset-bottom)));
+        font-size: 0.75rem;
+    }
 }
 
+/* 가로로 눕힌 휴대폰: 헤더가 화면의 1/4을 차지하지 않도록 위아래 여백만 줄임 (PC의 낮은 창은 그대로) */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    html { scroll-padding-top: 64px; }
+    .site-header { padding-top: 12px; padding-bottom: 12px; }
+    .site-header.scrolled { padding-top: 8px; padding-bottom: 8px; }
+}
+/* 가로 휴대폰의 전체 화면 메뉴: 다섯 항목이 헤더에 가리지 않고 한 화면에 들어오도록 */
+@media (max-width: 768px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    .site-nav { padding: 60px 0 12px; }
+    .site-nav a { padding: 11px 0; }
+}
+
+/* 고대비 모드(강제 색상): 배경색으로 그린 햄버거 막대 · 현재 위치 밑줄이 사라지지 않도록 */
+@media (forced-colors: active) {
+    .nav-toggle-bar,
+    .site-nav a::after { forced-color-adjust: none; background-color: CanvasText; }
+}
+
+/* ============================================================
+   동작 줄이기 설정: 위치 이동은 없애고, 내용 파악에 필요한 투명도만 남김
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
+    .js .fade-in {
+        transform: none;
+        transition: opacity 0.2s linear;
+        transition-delay: 0ms;
+    }
     .site-header,
     .site-nav,
+    .site-nav li,
     .nav-toggle-bar,
-    .site-nav a { transition: none; }
+    .site-nav a,
+    .site-nav a::after,
+    .nav-toggle,
+    .skip-link { transition: none; }
+    .site-nav li { transform: none; }
 }

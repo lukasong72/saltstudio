@@ -4,56 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Videography - Salt Studio</title>
+    <meta name="theme-color" content="#0a0a0a">
+    <script>
+        document.documentElement.classList.add('js');
+        // 공용 스크립트(assets/site.js)를 못 받았으면 숨겨 둔 내용을 그대로 보여 줌
+        document.addEventListener('DOMContentLoaded', function () { if (!window.Salt) document.documentElement.classList.remove('js'); });
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
-    <!-- 공통 컴포넌트 (헤더 / 내비게이션 / 푸터) -->
+    <!-- 공통 컴포넌트 (헤더 / 내비게이션 / 푸터 / 공통 기본값) -->
     <link rel="stylesheet" href="assets/site.css">
     <script src="assets/site.js" defer></script>
-    
+
     <style>
-        /* --- 기본 및 공통 스타일 --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0a0a0a; color: #f0f0f0; line-height: 1.6; overflow-x: hidden; }
-        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; font-weight: 400; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; }
+        /* 기본 리셋 · 글꼴 · 등장 모션(.fade-in)은 assets/site.css 에 있습니다 */
 
         /* --- 서브페이지 상단 비주얼 --- */
-        .sub-hero { height: 40vh; display: flex; align-items: center; justify-content: center; position: relative; background: url('photo/Untitled-2.png') center/cover no-repeat; margin-top: 80px; }
+        .sub-hero {
+            height: 40vh;
+            height: 40svh; /* 모바일 주소창이 접혀도 높이가 튀지 않도록 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-top: 80px;
+            background-color: #111;
+            background-image: url('photo/opt/video-hero.jpg');
+            background-image: image-set(url('photo/opt/video-hero.webp') type('image/webp'), url('photo/opt/video-hero.jpg') type('image/jpeg'));
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
         .sub-hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1; }
         .sub-hero h1 { position: relative; z-index: 2; font-size: 3rem; letter-spacing: 5px; text-transform: uppercase; }
 
         /* --- 공통 레이아웃 --- */
         section { padding: 60px 5vw; max-width: 1920px; margin: 0 auto; }
         .section-title { font-size: 2.5rem; margin-bottom: 40px; text-align: center; letter-spacing: 2px; }
-        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
-        .fade-in.visible { opacity: 1; transform: translateY(0); }
 
-        #brand-intro { padding-bottom: 20px; } 
+        #brand-intro { padding-bottom: 20px; }
 
         /* --- 브랜드 및 메인 비디오 소개 섹션 --- */
         .intro-text-box { max-width: 1024px; margin: 0 auto 40px; text-align: center; }
         .intro-title { font-size: 2.2rem; margin-bottom: 15px; color: #fff; font-weight: 500; }
-        .intro-desc { font-size: 1.1rem; color: #ccc; font-weight: 300; word-break: keep-all; }
-        
-        .main-video-box { 
+        .intro-desc { font-size: 1.1rem; color: #ccc; font-weight: 300; }
+
+        .main-video-box {
             position: relative;
             width: 100%;
             max-width: 1920px;
-            aspect-ratio: 1920 / 700; 
+            aspect-ratio: 1920 / 700;
             margin: 0 auto;
             background-color: #000;
             border-radius: 4px;
             overflow: hidden;
         }
-        .main-video-box video { width: 100%; height: 100%; object-fit: cover; outline: none; }
+        .main-video-box video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
         /* --- 네트워크 라인 및 모션 인터랙션 레이아웃 --- */
         .interactive-section {
             padding: 40px 5vw 80px;
         }
-        
+
         .interactive-container {
             position: relative;
             width: 100%;
@@ -64,6 +80,7 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            touch-action: pan-y; /* 세로 스크롤은 그대로, 가로로 쓸면 요소가 밀려남 */
         }
 
         /* 동적 연결선 (SVG) 스타일 */
@@ -127,6 +144,7 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             white-space: nowrap;
             user-select: none;
+            -webkit-user-select: none;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -149,6 +167,11 @@
         .pos-4 { bottom: 15%; right: 12%; }
         .pos-4 .float-inner { animation: waterFloat4 6s ease-in-out infinite; }
 
+        /* 화면 밖에 있을 때는 무한 애니메이션을 멈춰 배터리 절약 */
+        .interactive-container.is-offscreen .center-text,
+        .interactive-container.is-offscreen .rgb-text,
+        .interactive-container.is-offscreen .float-inner { animation-play-state: paused; }
+
         /* 포트폴리오 버튼 */
         .portfolio-button-area {
             text-align: center;
@@ -156,6 +179,7 @@
         }
 
         .portfolio-btn {
+            position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -167,61 +191,77 @@
             background-color: transparent;
             border: 1px solid rgba(255, 255, 255, 0.5);
             border-radius: 50px;
-            transition: all 0.4s ease;
+            /* 호버(translate)와 누름(scale)을 분리해 마우스로 눌러도 눌림이 보이도록 */
+            transition:
+                background-color 0.4s var(--ease-out),
+                color 0.4s var(--ease-out),
+                border-color 0.4s var(--ease-out),
+                translate 0.4s var(--ease-out),
+                scale var(--dur-hover) var(--ease-out),
+                box-shadow 0.4s var(--ease-out);
             letter-spacing: 1px;
             cursor: pointer;
         }
-        .portfolio-btn::before { content: '▶'; font-size: 1.2rem; color: #fff; transition: color 0.4s ease; }
-        .portfolio-btn:hover {
-            background-color: #fff;
-            color: #000;
-            border-color: #fff;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+        .portfolio-btn::before { content: '▶'; content: '▶' / ''; font-size: 1.2rem; color: currentColor; transition: color 0.4s var(--ease-out); } /* 장식 아이콘은 읽지 않음 */
+        .portfolio-btn:active { scale: 0.97; }
+        @media (hover: hover) and (pointer: fine) {
+            .portfolio-btn:hover {
+                background-color: #fff;
+                color: #000;
+                border-color: #fff;
+                translate: 0 -5px;
+                box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+            }
         }
-        .portfolio-btn:hover::before { color: #000; }
 
         /* --- 하단 동영상 컨테이너 스타일 --- */
         .video-container {
             position: relative;
             width: 100%;
             max-width: 1200px;
+            aspect-ratio: 16 / 9;
             margin: 0 auto;
             border-radius: 8px;
             overflow: hidden;
             background-color: #000;
-            cursor: pointer;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
         }
 
         .video-container video {
             width: 100%;
-            height: auto;
+            height: 100%;
             display: block;
             object-fit: cover;
         }
+        /* 키보드로 영상에 들어오면 초점 링을 상자 안쪽에 그림 (바깥쪽은 둥근 상자에 잘려 안 보임) */
+        .main-video-box video:focus-visible,
+        .video-container video:focus-visible { outline-offset: -4px; }
 
+        /* 재생 전 오버레이 전체가 하나의 재생 버튼 */
         .video-overlay {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
+            padding: 0;
+            border: 0;
             background: rgba(0, 0, 0, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: opacity 0.3s ease, background-color 0.3s ease;
+            cursor: pointer;
+            transition: opacity 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
             z-index: 2;
         }
+        .video-overlay:focus-visible { outline-offset: -6px; }
+        html:not(.js) .video-overlay { display: none; }
 
+        /* 재생 중에는 사라진 재생 버튼이 탭 순서에 남아 '보이지 않는 포커스'가 되지 않도록 */
         .video-container.playing .video-overlay {
             opacity: 0;
+            visibility: hidden;
             pointer-events: none;
-        }
-
-        .video-container:hover .video-overlay {
-            background: rgba(0, 0, 0, 0.5);
+            transition: opacity 0.3s var(--ease-out), visibility 0s linear 0.3s;
         }
 
         .main-play-btn {
@@ -234,7 +274,8 @@
             align-items: center;
             justify-content: center;
             backdrop-filter: blur(5px);
-            transition: transform 0.3s ease, background 0.3s ease;
+            -webkit-backdrop-filter: blur(5px);
+            transition: transform 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
         }
 
         .main-play-btn::before {
@@ -248,10 +289,15 @@
             margin-left: 4px;
         }
 
-        .video-container:hover .main-play-btn {
-            transform: scale(1.1);
-            background: rgba(255, 255, 255, 0.4);
+        .video-overlay:active .main-play-btn { transform: scale(0.94); }
+        @media (hover: hover) and (pointer: fine) {
+            .video-overlay:hover { background: rgba(0, 0, 0, 0.5); }
+            .video-overlay:hover .main-play-btn {
+                transform: scale(1.1);
+                background: rgba(255, 255, 255, 0.4);
+            }
         }
+        .video-overlay:focus-visible .main-play-btn { background: rgba(255, 255, 255, 0.4); }
 
         /* --- 반응형 --- */
         @media (max-width: 768px) {
@@ -259,13 +305,13 @@
             .intro-title { font-size: 1.8rem; }
             .intro-desc { font-size: 0.95rem; }
             section { padding: 40px 5vw; }
-            
+
             #brand-intro { padding-bottom: 10px; }
 
             .interactive-container { height: 350px; }
             .center-text { font-size: 2.5rem; }
             .float-inner { padding: 12px 20px; font-size: 0.9rem; }
-            
+
             .pos-1 { top: 10%; left: 5%; }
             .pos-2 { top: 15%; right: 5%; }
             .pos-3 { bottom: 25%; left: 5%; }
@@ -275,6 +321,24 @@
             .main-play-btn { width: 60px; height: 60px; }
             .main-play-btn::before { border-width: 9px 0 9px 16px; }
         }
+
+        /* 아주 좁은 폰(320px 등): 위쪽 두 알약이 겹치지 않도록 높이를 엇갈리게 (상자 크기는 그대로) */
+        @media (max-width: 360px) {
+            .pos-1 { top: 6%; left: 4%; }
+            .pos-2 { top: 22%; right: 4%; }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+            .sub-hero { margin-top: 64px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .center-text,
+            .floating-item .float-inner { animation: none; }
+            .rgb-text { animation-duration: 24s; } /* 색 변화는 아주 천천히만 */
+            .floating-item { transition: none; }
+            .portfolio-btn:hover { translate: none; }
+        }
     </style>
 </head>
 <body>
@@ -282,180 +346,221 @@
     <!-- 헤더 컴포넌트 (assets/site.js 가 렌더링) -->
     <div data-site-header="solid"></div>
 
-    <div class="sub-hero">
-        <h1 class="fade-in">Videography</h1>
-    </div>
-
-    <!-- 1. 브랜드 정보 & 메인 비디오 -->
-    <section id="brand-intro">
-        <div class="intro-text-box fade-in">
-            <h2 class="intro-title">My Life Story 자서전 영상 제작 전문</h2>
-            <p class="intro-desc">
-                특별하지 않은 삶은 없습니다.<br>
-                지금까지 수고한 당신이 소중한 시간, 그 기억을 세상에 남겨주세요.
-            </p>
+    <main id="main">
+        <div class="sub-hero" id="top">
+            <h1>Videography</h1>
         </div>
-        
-        <div class="main-video-box fade-in">
-            <video controls playsinline>
-                <source src="video/700_1.mp4" type="video/mp4">
-                브라우저가 동영상 재생을 지원하지 않습니다.
-            </video>
-        </div>
-    </section>
 
-    <!-- 2. 인터랙티브 모션 섹션 (네트워크 선 + 밀어내기) -->
-    <section class="interactive-section">
-        <div class="interactive-container fade-in" id="interactiveBox">
-            
-            <!-- 동적으로 연결선을 그려줄 SVG 레이어 -->
-            <svg id="connection-lines" class="connecting-lines">
-                <line id="line-0" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
-                <line id="line-1" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
-                <line id="line-2" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
-                <line id="line-3" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
-            </svg>
-
-            <!-- RGB 컬러 체인지가 적용된 중앙 텍스트 -->
-            <div class="center-text" id="centerText">
-                <span class="rgb-text">What We Do</span>
+        <!-- 1. 브랜드 정보 & 메인 비디오 -->
+        <section id="brand-intro">
+            <div class="intro-text-box fade-in">
+                <h2 class="intro-title">My Life Story 자서전 영상 제작 전문</h2>
+                <p class="intro-desc">
+                    특별하지 않은 삶은 없습니다.<br>
+                    지금까지 수고한 당신이 소중한 시간, 그 기억을 세상에 남겨주세요.
+                </p>
             </div>
 
-            <!-- 요소들 -->
-            <div class="floating-item pos-1"><div class="float-inner">자서전 영상 제작</div></div>
-            <div class="floating-item pos-2"><div class="float-inner">영상 촬영&편집</div></div>
-            <div class="floating-item pos-3"><div class="float-inner">유튜브 영상</div></div>
-            <div class="floating-item pos-4"><div class="float-inner">행사 영상</div></div>
-            
-        </div>
-
-        <div class="portfolio-button-area fade-in">
-            <a href="https://youtube.com/playlist?list=PLdEmkA7xKtQc&si=L59o4VtkSr2KE7p2" target="_blank" class="portfolio-btn">
-                영상 포트폴리오 보기
-            </a>
-        </div>
-    </section>
-
-    <!-- 3. 추가된 하단 비디오 섹션 -->
-    <section>
-        <div class="video-container fade-in" id="bottomVideoContainer">
-            <video id="bottomVideo" playsinline poster="video/salt.png">
-                <source src="video/produced.mp4" type="video/mp4">
-                브라우저가 동영상 재생을 지원하지 않습니다.
-            </video>
-            
-            <div class="video-overlay">
-                <div class="main-play-btn"></div>
+            <div class="main-video-box fade-in">
+                <video controls playsinline preload="metadata" poster="video/700_1-poster.jpg" aria-label="My Life Story 자서전 영상 샘플">
+                    <source src="video/700_1.mp4" type="video/mp4">
+                    브라우저가 동영상 재생을 지원하지 않습니다.
+                </video>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- 2. 인터랙티브 모션 섹션 (네트워크 선 + 밀어내기) -->
+        <section class="interactive-section" aria-labelledby="centerText">
+            <div class="interactive-container fade-in" id="interactiveBox">
+
+                <!-- 동적으로 연결선을 그려줄 SVG 레이어 -->
+                <svg id="connection-lines" class="connecting-lines" aria-hidden="true" focusable="false">
+                    <line id="line-0" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
+                    <line id="line-1" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
+                    <line id="line-2" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
+                    <line id="line-3" x1="0" y1="0" x2="0" y2="0" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"></line>
+                </svg>
+
+                <!-- RGB 컬러 체인지가 적용된 중앙 텍스트 -->
+                <h2 class="center-text" id="centerText">
+                    <span class="rgb-text">What We Do</span>
+                </h2>
+
+                <!-- 요소들 -->
+                <ul class="floating-list" aria-label="제작 분야">
+                    <li class="floating-item pos-1"><div class="float-inner">자서전 영상 제작</div></li>
+                    <li class="floating-item pos-2"><div class="float-inner">영상 촬영&amp;편집</div></li>
+                    <li class="floating-item pos-3"><div class="float-inner">유튜브 영상</div></li>
+                    <li class="floating-item pos-4"><div class="float-inner">행사 영상</div></li>
+                </ul>
+
+            </div>
+
+            <div class="portfolio-button-area fade-in">
+                <a href="https://youtube.com/playlist?list=PLdEmkA7xKtQc&amp;si=L59o4VtkSr2KE7p2" target="_blank" class="portfolio-btn">
+                    영상 포트폴리오 보기
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. 추가된 하단 비디오 섹션 -->
+        <section>
+            <div class="video-container fade-in" id="bottomVideoContainer">
+                <video id="bottomVideo" controls playsinline preload="none" poster="video/salt-poster.jpg" aria-label="소금스튜디오 영상">
+                    <source src="video/produced.mp4" type="video/mp4">
+                    브라우저가 동영상 재생을 지원하지 않습니다.
+                </video>
+
+                <button type="button" class="video-overlay" id="bottomVideoPlay" aria-label="영상 재생">
+                    <span class="main-play-btn" aria-hidden="true"></span>
+                </button>
+            </div>
+        </section>
+    </main>
 
     <!-- 푸터 컴포넌트 (assets/site.js 가 렌더링) -->
     <div data-site-footer></div>
 
     <!-- 스크립트 영역 -->
     <script>
-        // 2. 나타나기(Fade-in) 애니메이션
-        const fadeElements = document.querySelectorAll('.fade-in');
-        const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
-        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
+        document.addEventListener('DOMContentLoaded', function () {
+            const Salt = window.Salt;
+            if (!Salt) return;
+
+            /* ---------- 1. 밀어내기 & 실시간 선 연결(SVG) ---------- */
+            const interactiveBox = document.getElementById('interactiveBox');
+            const floatingItems = Array.from(document.querySelectorAll('.floating-item'));
+            const floatInners = document.querySelectorAll('.float-inner');
+            const centerNode = document.getElementById('centerText');
+            const svgLines = document.querySelectorAll('.connecting-lines line');
+
+            const TRIGGER_DISTANCE = 220;
+            const MAX_PUSH = 120;
+
+            // 밀려나기 전 원래 중심점 (transform 영향을 받지 않는 offset 값으로 계산)
+            let homes = [];
+            function measureHomes() {
+                homes = floatingItems.map(item => ({
+                    x: item.offsetLeft + item.offsetWidth / 2,
+                    y: item.offsetTop + item.offsetHeight / 2
+                }));
+            }
+
+            function pushFrom(clientX, clientY) {
+                if (Salt.env.reduced) return;
+                const rect = interactiveBox.getBoundingClientRect();
+                const mouseX = clientX - rect.left;
+                const mouseY = clientY - rect.top;
+
+                floatingItems.forEach((item, i) => {
+                    const distX = homes[i].x - mouseX;
+                    const distY = homes[i].y - mouseY;
+                    const distance = Math.sqrt(distX * distX + distY * distY) || 1;
+
+                    if (distance < TRIGGER_DISTANCE) {
+                        const force = (TRIGGER_DISTANCE - distance) / TRIGGER_DISTANCE;
+                        const pushX = (distX / distance) * force * MAX_PUSH;
+                        const pushY = (distY / distance) * force * MAX_PUSH;
+                        item.style.transform = `translate(${pushX}px, ${pushY}px)`;
+                    } else {
+                        item.style.transform = 'translate(0px, 0px)';
+                    }
+                });
+            }
+
+            function resetPush() {
+                floatingItems.forEach(item => { item.style.transform = 'translate(0px, 0px)'; });
+            }
+
+            // 마우스/펜은 움직임을 따라가고, 터치는 누르거나 옆으로 쓸 때 반응 (세로 스크롤은 방해하지 않음)
+            interactiveBox.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch' && !e.isPrimary) return;
+                pushFrom(e.clientX, e.clientY);
             });
-        }, appearOptions);
-
-        fadeElements.forEach(el => appearOnScroll.observe(el));
-
-        // 3. 마우스 밀어내기 & 실시간 선 연결(SVG) 자바스크립트
-        const interactiveBox = document.getElementById('interactiveBox');
-        const floatingItems = document.querySelectorAll('.floating-item');
-        const floatInners = document.querySelectorAll('.float-inner');
-        const centerNode = document.getElementById('centerText');
-        const svgLines = document.querySelectorAll('.connecting-lines line');
-
-        interactiveBox.addEventListener('mousemove', (e) => {
-            const rect = interactiveBox.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const mouseY = e.clientY - rect.top;
-
-            floatingItems.forEach(item => {
-                const itemRect = item.getBoundingClientRect();
-                const itemX = itemRect.left - rect.left + itemRect.width / 2;
-                const itemY = itemRect.top - rect.top + itemRect.height / 2;
-
-                const distX = itemX - mouseX;
-                const distY = itemY - mouseY;
-                const distance = Math.sqrt(distX * distX + distY * distY);
-                const triggerDistance = 220;
-
-                if (distance < triggerDistance) {
-                    const force = (triggerDistance - distance) / triggerDistance;
-                    const maxPush = 120;
-                    const pushX = (distX / distance) * force * maxPush;
-                    const pushY = (distY / distance) * force * maxPush;
-                    item.style.transform = `translate(${pushX}px, ${pushY}px)`;
-                } else {
-                    item.style.transform = `translate(0px, 0px)`;
-                }
+            interactiveBox.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'touch') pushFrom(e.clientX, e.clientY);
             });
-        });
-
-        interactiveBox.addEventListener('mouseleave', () => {
-            floatingItems.forEach(item => {
-                item.style.transform = `translate(0px, 0px)`;
-            });
-        });
-
-        function drawNetworkLines() {
-            if(!interactiveBox) return;
-            const containerRect = interactiveBox.getBoundingClientRect();
-            const centerRect = centerNode.getBoundingClientRect();
-            
-            const centerX = centerRect.left - containerRect.left + centerRect.width / 2;
-            const centerY = centerRect.top - containerRect.top + centerRect.height / 2;
-
-            floatInners.forEach((inner, index) => {
-                const innerRect = inner.getBoundingClientRect();
-                const innerX = innerRect.left - containerRect.left + innerRect.width / 2;
-                const innerY = innerRect.top - containerRect.top + innerRect.height / 2;
-
-                if (svgLines[index]) {
-                    svgLines[index].setAttribute('x1', centerX);
-                    svgLines[index].setAttribute('y1', centerY);
-                    svgLines[index].setAttribute('x2', innerX);
-                    svgLines[index].setAttribute('y2', innerY);
-                }
+            interactiveBox.addEventListener('pointerleave', resetPush);
+            interactiveBox.addEventListener('pointercancel', resetPush);
+            interactiveBox.addEventListener('pointerup', (e) => {
+                if (e.pointerType === 'touch') setTimeout(resetPush, 350);
             });
 
-            requestAnimationFrame(drawNetworkLines);
-        }
-        drawNetworkLines();
+            // 선 그리기: 화면에 보일 때만 매 프레임 갱신
+            let lineRaf = 0;
+            let boxVisible = false;
 
-        // 4. 하단 비디오 재생 제어 스크립트
-        const bottomVideoContainer = document.getElementById('bottomVideoContainer');
-        const bottomVideo = document.getElementById('bottomVideo');
+            function drawNetworkLines() {
+                lineRaf = 0;
+                const containerRect = interactiveBox.getBoundingClientRect();
+                const centerRect = centerNode.getBoundingClientRect();
 
-        if (bottomVideoContainer && bottomVideo) {
-            bottomVideoContainer.addEventListener('click', () => {
-                if (bottomVideo.paused) {
-                    bottomVideo.play();
+                const centerX = centerRect.left - containerRect.left + centerRect.width / 2;
+                const centerY = centerRect.top - containerRect.top + centerRect.height / 2;
+
+                floatInners.forEach((inner, index) => {
+                    const innerRect = inner.getBoundingClientRect();
+                    const innerX = innerRect.left - containerRect.left + innerRect.width / 2;
+                    const innerY = innerRect.top - containerRect.top + innerRect.height / 2;
+
+                    if (svgLines[index]) {
+                        svgLines[index].setAttribute('x1', centerX);
+                        svgLines[index].setAttribute('y1', centerY);
+                        svgLines[index].setAttribute('x2', innerX);
+                        svgLines[index].setAttribute('y2', innerY);
+                    }
+                });
+
+                if (boxVisible && !document.hidden) lineRaf = requestAnimationFrame(drawNetworkLines);
+            }
+
+            function startLines() {
+                if (!lineRaf) lineRaf = requestAnimationFrame(drawNetworkLines);
+            }
+
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((entries) => {
+                    boxVisible = entries[0].isIntersecting;
+                    interactiveBox.classList.toggle('is-offscreen', !boxVisible);
+                    if (boxVisible) startLines();
+                }, { rootMargin: '100px 0px' }).observe(interactiveBox);
+            } else {
+                boxVisible = true;
+                startLines();
+            }
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && boxVisible) startLines(); });
+
+            measureHomes();
+            window.addEventListener('resize', () => { measureHomes(); startLines(); });
+
+            /* ---------- 2. 하단 비디오 재생 ---------- */
+            const bottomVideoContainer = document.getElementById('bottomVideoContainer');
+            const bottomVideo = document.getElementById('bottomVideo');
+            const bottomVideoPlay = document.getElementById('bottomVideoPlay');
+
+            if (bottomVideoContainer && bottomVideo && bottomVideoPlay) {
+                bottomVideo.controls = false; // 스크립트가 있을 때만 오버레이 재생 버튼으로 시작
+                // 오버레이(재생 버튼)로 시작 → 이후 일시정지·탐색은 기본 컨트롤이 담당
+                bottomVideoPlay.addEventListener('click', () => {
+                    bottomVideo.controls = true;
+                    const playing = bottomVideo.play();
+                    if (playing && playing.catch) playing.catch(() => {});
+                    bottomVideo.focus({ preventScroll: true });
+                });
+
+                bottomVideo.addEventListener('play', () => {
                     bottomVideoContainer.classList.add('playing');
-                    bottomVideo.controls = true; // 재생 시 자체 컨트롤러 표시
-                } else {
-                    bottomVideo.pause();
+                    bottomVideo.controls = true;
+                });
+
+                // 영상 종료 시 초기 오버레이 상태로 복원
+                bottomVideo.addEventListener('ended', () => {
                     bottomVideoContainer.classList.remove('playing');
                     bottomVideo.controls = false;
-                }
-            });
-
-            // 영상 종료 시 초기 오버레이 상태로 복원
-            bottomVideo.addEventListener('ended', () => {
-                bottomVideoContainer.classList.remove('playing');
-                bottomVideo.controls = false;
-            });
-        }
+                    bottomVideoPlay.focus({ preventScroll: true });
+                });
+            }
+        });
     </script>
 </body>
 </html>

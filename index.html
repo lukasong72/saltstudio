@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- 🌟 SEO 기본 메타 태그 🌟 -->
     <title>소금스튜디오 | 노원사진관 · 노원역증명사진 · 노원가족사진 · 노원역여권사진</title>
     <meta name="description" content="서울 노원구 동일로 위치. 노원사진관 소금스튜디오. 노원역증명사진, 노원가족사진, 노원역여권사진, 노원역프로필사진, 노원역수능사진 전문 촬영 및 고품격 보정.">
@@ -79,54 +79,236 @@
     }
     </script>
 
+    <meta name="theme-color" content="#0a0a0a">
+    <script>
+        document.documentElement.classList.add('js');
+        // 공용 스크립트(assets/site.js)를 못 받았으면 숨겨 둔 내용을 그대로 보여 줌
+        document.addEventListener('DOMContentLoaded', function () { if (!window.Salt) document.documentElement.classList.remove('js'); });
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
-    <!-- 공통 컴포넌트 (헤더 / 내비게이션 / 푸터) -->
+    <!-- 공통 컴포넌트 (헤더 / 내비게이션 / 푸터 / 공통 기본값) -->
     <link rel="stylesheet" href="assets/site.css">
     <script src="assets/site.js" defer></script>
-    
+
     <style>
-        /* --- 기본 및 공통 스타일 --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0a0a0a; color: #f0f0f0; line-height: 1.6; overflow-x: hidden; }
-        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; font-weight: 400; }
-        a { text-decoration: none; color: inherit; }
-        ul { list-style: none; }
+        /* 기본 리셋 · 글꼴 · 등장 모션(.fade-in)은 assets/site.css 에 있습니다 */
 
         /* --- 메인 히어로 --- */
-        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; background: url('photo/Untitled-1.png') center/cover no-repeat; }
-        .hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(10,10,10,0.3), rgba(10,10,10,1)); z-index: 1; }
+        .hero {
+            height: 100vh;
+            height: 100svh; /* 모바일 주소창이 접혀도 높이가 튀지 않도록 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background-color: #0a0a0a;
+        }
+        .hero-media { position: absolute; inset: 0; z-index: 0; display: block; }
+        .hero-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .hero::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(10,10,10,0.3), rgba(10,10,10,1)); z-index: 1; pointer-events: none; }
         .hero-text { position: relative; z-index: 2; text-align: center; }
         .hero-text h1 { font-size: 5rem; letter-spacing: 5px; margin-bottom: 20px; font-style: italic; }
-        .hero-text p { font-size: 1rem; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; }
+        /* 제목은 그대로 두고 문장만 좌우 여백 (320px 폰에서도 'Salt Studio'가 한 줄 유지) */
+        .hero-text p { font-size: 1rem; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; padding-inline: max(20px, 5vw); }
+
+        /* 전화번호: 모양은 그대로, 누르면 바로 전화 연결 */
+        /* 주소: 누르면 네이버 지도 (모양은 그대로) */
+        .tel-link,
+        .map-link {
+            /* 글자 배치는 그대로 두고 누르는 영역만 위아래로 넓힘 */
+            padding: 10px 4px;
+            margin: 0 -4px;
+            color: inherit;
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: 4px;
+            text-decoration-thickness: 1px;
+            transition: text-decoration-color var(--dur-hover) var(--ease-out), opacity var(--dur-hover) var(--ease-out);
+        }
+        .tel-link:active,
+        .map-link:active { opacity: 0.7; }
+        @media (hover: hover) and (pointer: fine) {
+            .tel-link:hover,
+            .map-link:hover { text-decoration-color: currentColor; }
+        }
+
+        /* 히어로 깊이감: 스크롤하면 사진은 천천히 가라앉고, 글씨는 첫 화면부터 그 자리에 있다가
+           스크롤과 함께 옅어지며 아주 조금만 떠오름 (--p: 0 → 1) */
+        .js .hero-media {
+            transform: translate3d(0, calc(var(--p, 0) * 16%), 0) scale(calc(1 + var(--p, 0) * 0.07));
+            transform-origin: 50% 35%;
+            will-change: transform;
+        }
+        .js .hero-copy {
+            transform: translate3d(0, calc(var(--p, 0) * -3vh), 0);
+            opacity: calc(1 - var(--p, 0) * 1.7);
+        }
+        /* 키보드로 전화번호에 들어오면 옅어진 글씨를 다시 또렷하게 */
+        .js .hero-copy:focus-within { opacity: 1; transform: none; }
+
+        /* 첫 화면: 인화지에 상이 맺히듯 어둠 속에서 사진이 노출됨
+           - 사진 파일이 도착한 순간(.is-ready)부터 시작해야 느린 회선에서도 효과가 보임 */
+        @media (prefers-reduced-motion: no-preference) {
+            .js .hero-media img { animation: heroExpose 1.8s var(--ease-out) both paused; }
+            .js .hero-media.is-ready img { animation-play-state: running; }
+        }
+        @keyframes heroExpose {
+            from { filter: brightness(0.2) sepia(0.5) contrast(1.15); transform: scale(1.04); }
+            to   { filter: none; transform: none; }
+        }
 
         /* --- 공통 레이아웃 --- */
         section { padding: 60px 5vw; max-width: 1600px; margin: 0 auto; }
         .section-title { font-size: 2.5rem; margin-bottom: 60px; text-align: center; letter-spacing: 2px; }
-        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
-        .fade-in.visible { opacity: 1; transform: translateY(0); }
 
         /* --- 스튜디오 소개 --- */
         .about-content { display: flex; align-items: center; gap: 5vw; }
         .about-text { flex: 1; }
         .about-text h3 { font-size: 2rem; margin-bottom: 20px; color: #fff; }
         .about-text p { font-weight: 300; color: #aaa; margin-bottom: 20px; }
-        
+        .about-text .tel-link { color: inherit; }
+
         /* About 영상 16:9 비율 */
-        .about-video { flex: 1; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
-        .about-video video { width: 100%; height: 100%; object-fit: cover; }
+        .about-video { position: relative; flex: 1; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background-color: #111; }
+        .about-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+        /* 영상이 화면에 들어오면 시네마 화면처럼 위아래가 열림
+           - 화면에 다 들어오기 전에 완전히 열리고, 한 번 열리면(.is-latched) 다시 닫히지 않음
+           - 버튼에 포커스가 가거나 직접 재생하면 바로 열림 */
+        .js .about-video {
+            clip-path: inset(calc(clamp(0, 1 - var(--p, 1) * 1.6, 1) * 30%) 0 round 4px);
+        }
+        .js .about-video.is-latched {
+            clip-path: inset(0 0 round 4px);
+            transition: clip-path 0.32s var(--ease-out);
+        }
+
+        /* 반복 영상 일시정지/재생 (자동 재생 영상은 멈출 수 있어야 합니다) */
+        .media-toggle {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            z-index: 2;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            cursor: pointer;
+            opacity: 0.55;
+            transition: opacity var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+        }
+        .media-toggle:active { transform: scale(0.94); }
+        .media-toggle:focus-visible { opacity: 1; }
+        @media (hover: hover) and (pointer: fine) {
+            .media-toggle:not(.is-paused) { opacity: 0; } /* 재생 중엔 영상만 보이고, 올리면 나타남 */
+            .about-video:hover .media-toggle,
+            .media-toggle:focus-visible { opacity: 1; }
+            .media-toggle:hover { background-color: rgba(255, 255, 255, 0.15); border-color: #fff; }
+        }
+        html:not(.js) .media-toggle { display: none; } /* 스크립트가 없으면 기본 재생 컨트롤 사용 */
+        @media (forced-colors: active) {
+            .media-toggle-icon { forced-color-adjust: none; } /* 고대비 모드에서도 재생 삼각형 모양 유지 */
+        }
+        .media-toggle-icon {
+            display: block;
+            width: 10px;
+            height: 12px;
+            border-left: 3px solid currentColor;
+            border-right: 3px solid currentColor;
+        }
+        .media-toggle.is-paused .media-toggle-icon {
+            width: 0;
+            height: 0;
+            margin-left: 3px;
+            border-style: solid;
+            border-width: 6px 0 6px 10px;
+            border-color: transparent transparent transparent currentColor;
+        }
 
         /* --- 사진 갤러리 --- */
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
-        .gallery-item { position: relative; overflow: hidden; aspect-ratio: 4/3; cursor: pointer; }
-        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; filter: grayscale(30%); }
-        .gallery-item:hover img { transform: scale(1.05); filter: grayscale(0%); }
+        /* 320px 폰에서도 2열 유지 (340px 이상·PC는 기존과 동일) */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 10px)), 1fr)); gap: 20px; }
+        .gallery-item { position: relative; overflow: hidden; aspect-ratio: 4/3; background-color: #121212; }
+        .gallery-link { position: relative; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+        /* 키보드 포커스 링: 밝은 사진 위에서도 보이도록 칸 바깥(어두운 배경)에 그림 */
+        .gallery-link:focus-visible { outline: none; }
+        .gallery-link::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+        .gallery-link:focus-visible::after { box-shadow: inset 0 0 0 2px rgba(240, 240, 240, 0.95), inset 0 0 0 4px rgba(10, 10, 10, 0.75); }
+        @supports selector(:has(*)) {
+            .gallery-item:has(> .gallery-link:focus-visible) { outline: 2px solid rgba(240, 240, 240, 0.9); outline-offset: 3px; }
+            .gallery-link:focus-visible::after { box-shadow: none; }
+        }
+        /* filter 는 모든 상태에서 같은 함수 목록을 써야 부드럽게 이어짐 (보이는 값은 기존 grayscale(30%) 그대로) */
+        .gallery-item img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s var(--ease-out), filter 0.6s var(--ease-out);
+            filter: grayscale(30%) sepia(0) brightness(1) contrast(1);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .gallery-link:hover img { transform: scale(1.05); filter: grayscale(0%) sepia(0) brightness(1) contrast(1); }
+        }
+        .gallery-link:focus-visible img { transform: scale(1.05); filter: grayscale(0%) sepia(0) brightness(1) contrast(1); }
+        .gallery-link:active img { transform: scale(1.02); }
+
+        /* 시그니처: 소금 인화(salt print)처럼 따뜻한 갈색의 잠상에서 사진이 현상되어 나옴
+           - 화면에 들어오고(.visible) 사진 파일도 다 받았을 때(.is-loaded) 현상 시작
+           - 칸은 떠오르지 않고 제자리에서 현상만 됨 (칸마다 움직임은 하나 — 41칸이 동시에 움직여도 스크롤이 버벅이지 않도록) */
+        @media (prefers-reduced-motion: no-preference) {
+            .js .gallery-item.fade-in { opacity: 1; transform: none; transition: none; }
+            .js .gallery-item:not(.is-developed) img {
+                transition:
+                    filter 1.7s var(--ease-out) var(--d, 0ms),
+                    opacity 0.9s var(--ease-out) var(--d, 0ms),
+                    transform 0.6s var(--ease-out);
+            }
+            .js .gallery-item:not(.visible) img,
+            .js .gallery-item:not(.is-loaded) img {
+                opacity: 0;
+                filter: grayscale(30%) sepia(0.9) brightness(0.45) contrast(0.8);
+            }
+        }
 
         /* --- 확대 이미지 라이트박스 갤러리 --- */
-        .modal { display: none; position: fixed; z-index: 2000; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.95); flex-direction: column; opacity: 0; transition: opacity 0.3s ease; }
-        .modal.show { display: flex; opacity: 1; }
-        body.lb-open { overflow: hidden; }
+        .modal {
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(0, 0, 0, var(--lb-bg, 0.95));
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.32s var(--ease-out), visibility 0s linear 0.32s;
+            overscroll-behavior: contain;
+        }
+        .modal[hidden] { display: none; }
+        .modal.is-open {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.32s var(--ease-out), visibility 0s;
+        }
+        /* 닫힐 때: 사진이 썸네일 자리로 돌아가는 동안 사진은 또렷하게 두고 배경 · 버튼만 먼저 옅어짐 */
+        .modal.is-closing {
+            background-color: rgba(0, 0, 0, 0);
+            transition: background-color 0.26s var(--ease-out), opacity 0.12s linear 0.2s, visibility 0s linear 0.34s;
+        }
+        .modal.is-closing .close-modal,
+        .modal.is-closing .lb-nav,
+        .modal.is-closing .lb-bottom { opacity: 0; transition: opacity 0.15s linear; }
 
         /* 큰 사진이 보이는 영역 */
         .lb-stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 70px 80px 15px; }
@@ -139,14 +321,65 @@
             object-fit: contain;
             border-radius: 4px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: filter 0.5s var(--ease-out);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
         }
 
-        .lb-stage img.is-swapping { animation: zoomIn 0.3s ease; }
+        /* 고해상도 원본을 받는 동안: 이미 받아 둔 작은 사진을 흐리게 보여 주다가 초점이 맞듯 선명해짐 */
+        .lb-stage img.is-loading { filter: blur(8px); transition: none; } /* 흐림은 바로, 선명해질 때만 천천히 */
+
+        .lb-stage img.is-swapping { animation: zoomIn 0.3s var(--ease-out); }
 
         @keyframes zoomIn { from { transform: scale(0.96); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
 
-        .close-modal { position: absolute; top: 20px; right: 40px; color: #fff; font-size: 45px; font-weight: 300; line-height: 1; padding: 0; background: none; border: 0; cursor: pointer; transition: color 0.3s; z-index: 2003; user-select: none; }
-        .close-modal:hover { color: #aaa; }
+        .lb-loader {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 30px;
+            height: 30px;
+            margin: -15px 0 0 -15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-top-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s var(--ease-out);
+            animation: lbSpin 0.9s linear infinite;
+            z-index: 2;
+        }
+        .lb-stage.is-busy .lb-loader { opacity: 1; }
+        @keyframes lbSpin { to { transform: rotate(360deg); } }
+
+        .close-modal {
+            position: absolute;
+            top: 18px;
+            right: 29px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 45px;
+            font-weight: 300;
+            line-height: 1;
+            padding: 0;
+            background: none;
+            border: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+            z-index: 2003;
+            user-select: none;
+        }
+        .close-modal:active { transform: scale(0.92); }
+        @media (hover: hover) and (pointer: fine) {
+            .close-modal:hover { color: #aaa; }
+        }
 
         /* 이전 / 다음 버튼 */
         .lb-nav {
@@ -164,15 +397,18 @@
             line-height: 1;
             cursor: pointer;
             z-index: 2002;
-            transition: background 0.25s, border-color 0.25s, color 0.25s;
+            transition: background-color var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out);
         }
-        .lb-nav:hover { background: rgba(255, 255, 255, 0.15); border-color: #fff; }
+        .lb-nav:active { scale: 0.94; }
+        @media (hover: hover) and (pointer: fine) {
+            .lb-nav:hover { background: rgba(255, 255, 255, 0.15); border-color: #fff; }
+        }
         .lb-prev { left: 24px; }
         .lb-next { right: 24px; }
 
         /* 하단 순번 + 썸네일 스트립 */
-        .lb-bottom { flex: 0 0 auto; padding: 0 20px 18px; text-align: center; }
-        .lb-counter { font-size: 0.8rem; letter-spacing: 0.15em; color: #999; margin-bottom: 12px; }
+        .lb-bottom { flex: 0 0 auto; padding: 0 20px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); text-align: center; }
+        .lb-counter { font-size: 0.8rem; letter-spacing: 0.15em; color: #999; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 
         .lb-thumbs {
             position: relative;
@@ -182,6 +418,8 @@
             overflow-x: auto;
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            scrollbar-color: #444 rgba(255, 255, 255, 0.05);
         }
         .lb-thumbs::-webkit-scrollbar { height: 6px; }
         .lb-thumbs::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
@@ -194,37 +432,87 @@
             padding: 0;
             border: 1px solid transparent;
             border-radius: 2px;
-            background: none;
+            background: #151515;
             overflow: hidden;
             cursor: pointer;
             opacity: 0.45;
-            transition: opacity 0.25s, border-color 0.25s;
+            transition: opacity var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out);
         }
+        .lb-thumb:active { scale: 0.94; }
         .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .lb-thumb:hover { opacity: 0.85; }
+        .lb-thumb:focus-visible { opacity: 1; outline-offset: -2px; }
+        @media (hover: hover) and (pointer: fine) {
+            .lb-thumb:hover { opacity: 0.85; }
+        }
         .lb-thumb.is-active { opacity: 1; border-color: #eec10c; }
-        
+
         /* --- 상품 소개 (Packages) - Price 섹션 전체 텍스트 컬러 #eec10c 적용 --- */
         #packages .section-title {
             color: #eec10c;
         }
+        #packages :focus-visible { outline-color: #eec10c; }
 
         .packages { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
-        .package-card { 
-            flex: 1; 
-            min-width: 300px; 
-            max-width: 400px; 
-            border: 1px solid rgba(238, 193, 12, 0.2); 
-            padding: 50px 30px; 
-            text-align: center; 
-            transition: transform 0.3s, border-color 0.3s; 
-            color: #eec10c; 
+        .package-card {
+            flex: 1;
+            min-width: min(300px, 100%);
+            max-width: 400px;
+            border: 1px solid rgba(238, 193, 12, 0.2);
+            padding: 50px 30px;
+            text-align: center;
+            transition: translate 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+            color: #eec10c;
         }
-        .package-card:hover { transform: translateY(-10px); border-color: rgba(238, 193, 12, 0.6); }
+        /* 등장(transform)과 호버(translate)를 분리해 서로 덮어쓰지 않도록 */
+        .js .package-card.fade-in {
+            transition:
+                opacity var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+                transform var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+                translate 0.3s var(--ease-out),
+                border-color 0.3s var(--ease-out);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .package-card:hover { translate: 0 -10px; border-color: rgba(238, 193, 12, 0.6); }
+        }
         .package-card h3 { font-size: 1.5rem; margin-bottom: 25px; color: #eec10c; }
         .package-card ul { text-align: left; margin-bottom: 40px; }
-        .package-card ul li { margin-bottom: 10px; font-size: 0.9rem; color: #eec10c; font-weight: 300; }
-        .package-card ul li::before { content: '— '; color: #eec10c; }
+
+        /* 항목명은 왼쪽, 가격은 오른쪽 끝에 정렬 (줄이 바뀌어도 가격이 흩어지지 않도록) */
+        .package-card ul li {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #eec10c;
+            font-weight: 300;
+        }
+        .package-card ul li::before { content: '— '; content: '— ' / ''; color: #eec10c; white-space: pre; } /* 장식용 대시는 화면낭독기가 읽지 않음 */
+        .pkg-name { grid-column: 2; }
+        .pkg-price {
+            grid-column: 3;
+            padding-left: 14px;
+            white-space: nowrap;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .pkg-note { grid-column: 2 / -1; display: block; }
+        .pkg-sub { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+        .pkg-sub .pkg-price { padding-left: 0; }
+
+        /* 카드가 나타난 뒤 목록이 한 줄씩 이어서 등장 */
+        .js .package-card li {
+            opacity: 0;
+            transform: translate3d(0, 6px, 0);
+            transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+            transition-delay: calc(var(--d, 0ms) + 220ms + var(--li, 0) * 50ms);
+        }
+        .js .package-card.visible li { opacity: 1; transform: none; }
+        .package-card li:nth-child(2) { --li: 1; }
+        .package-card li:nth-child(3) { --li: 2; }
+        .package-card li:nth-child(4) { --li: 3; }
+        .package-card li:nth-child(5) { --li: 4; }
+        .package-card li:nth-child(6) { --li: 5; }
 
         /* --- 고객 후기 섹션 스타일 --- */
         .reviews-title {
@@ -239,7 +527,9 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
             margin-bottom: 40px;
+            transition: opacity 0.22s var(--ease-out);
         }
+        .reviews-container.is-leaving { opacity: 0; }
 
         .review-card {
             background-color: rgba(255, 255, 255, 0.03);
@@ -249,14 +539,24 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: all 0.4s ease;
+            transition: translate 0.4s var(--ease-out), border-color 0.4s var(--ease-out), background-color 0.4s var(--ease-out);
             position: relative;
         }
+        .js .review-card.fade-in {
+            transition:
+                opacity var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+                transform var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+                translate 0.4s var(--ease-out),
+                border-color 0.4s var(--ease-out),
+                background-color 0.4s var(--ease-out);
+        }
 
-        .review-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(255, 255, 255, 0.3);
-            background-color: rgba(255, 255, 255, 0.06);
+        @media (hover: hover) and (pointer: fine) {
+            .review-card:hover {
+                translate: 0 -5px;
+                border-color: rgba(255, 255, 255, 0.3);
+                background-color: rgba(255, 255, 255, 0.06);
+            }
         }
 
         .review-rating {
@@ -279,6 +579,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding-top: 12px;
             font-size: 0.8rem;
@@ -287,11 +588,13 @@
         .review-author {
             color: #fff;
             font-weight: 500;
+            white-space: nowrap;
         }
 
         .review-type {
             color: #888;
             font-size: 0.75rem;
+            text-align: right;
         }
 
         .refresh-btn-area {
@@ -306,14 +609,20 @@
             border-radius: 30px;
             font-size: 0.9rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), transform var(--dur-hover) var(--ease-out);
             letter-spacing: 1px;
         }
+        .refresh-btn:active { transform: scale(0.97); }
+        .refresh-icon { display: inline-block; }
+        .refresh-btn.is-spinning .refresh-icon { animation: refreshSpin 0.6s var(--ease-out); }
+        @keyframes refreshSpin { to { transform: rotate(-360deg); } }
 
-        .refresh-btn:hover {
-            background: #fff;
-            color: #000;
-            border-color: #fff;
+        @media (hover: hover) and (pointer: fine) {
+            .refresh-btn:hover {
+                background: #fff;
+                color: #000;
+                border-color: #fff;
+            }
         }
 
         /* --- 반응형 --- */
@@ -324,15 +633,48 @@
         @media (max-width: 768px) {
             .hero-text h1 { font-size: 3rem; }
             .about-content { flex-direction: column; }
-            .about-video { width: 100%; height: auto; } 
-            .close-modal { top: 10px; right: 20px; font-size: 38px; }
+            .about-video { width: 100%; height: auto; }
+            .close-modal { top: 8px; right: 7px; font-size: 38px; }
             .lb-stage { padding: 64px 12px 10px; }
-            .lb-nav { width: 42px; height: 42px; font-size: 16px; }
+            .lb-nav { width: 44px; height: 44px; font-size: 16px; background: rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.35); } /* 사진 위에 겹쳐도 화살표가 보이도록 */
             .lb-prev { left: 8px; }
             .lb-next { right: 8px; }
             .lb-bottom { padding: 0 12px 12px; }
-            .lb-thumb { width: 56px; height: 42px; }
+            .lb-thumb { width: 60px; height: 45px; }
             .reviews-container { grid-template-columns: 1fr; }
+        }
+
+        /* 가로로 눕힌 휴대폰: 사진이 최대한 크게 보이도록 썸네일 줄을 접고 여백을 줄임 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .lb-stage { padding: 12px 76px 34px; }
+            .lb-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 0 10px; pointer-events: none; }
+            .lb-counter { margin: 0; }
+            .lb-thumbs { display: none; }
+            .close-modal { top: 6px; right: 14px; }
+        }
+
+        /* --- 동작 줄이기 설정 --- */
+        @media (prefers-reduced-motion: reduce) {
+            .js .hero-media,
+            .js .hero-copy { transform: none; opacity: 1; }
+            .js .about-video { clip-path: none; }
+            .lb-stage img,
+            .lb-stage img.is-loading { transition: none; }
+            .lb-stage img.is-swapping { animation: none; }
+            .lb-loader { animation-duration: 2.4s; }
+            .js .package-card li { transform: none; transition: opacity 0.2s linear; transition-delay: 0ms; }
+            .refresh-btn.is-spinning .refresh-icon { animation: none; }
+            .package-card, .review-card, .gallery-item img { transition: none; }
+            /* 카드별 등장 전환이 공용 규칙보다 우선하므로 여기서 다시 짧은 페이드로 맞춤, 호버 들썩임은 없앰 */
+            .js .package-card.fade-in,
+            .js .review-card.fade-in { transition: opacity 0.2s linear, border-color 0.3s var(--ease-out), background-color 0.3s var(--ease-out); }
+            .package-card:hover,
+            .review-card:hover { translate: none; }
+            .gallery-link:hover img,
+            .gallery-link:focus-visible img,
+            .gallery-link:active img { transform: none; }
+            .modal { transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
+            .modal.is-open { transition: opacity 0.2s linear, visibility 0s; }
         }
     </style>
 </head>
@@ -341,183 +683,326 @@
     <!-- 헤더 컴포넌트 (assets/site.js 가 렌더링) -->
     <div data-site-header></div>
 
-    <div class="hero">
-        <div class="hero-text fade-in">
-            <h1>Salt Studio</h1>
-            <p>프로필사진 · 노원역증명사진 · 노원가족사진 전문 스튜디오</p>
-            <p>Tel 02.930.5968</p>
-        </div>
-    </div>
-
-    <section id="about">
-        <div class="about-content fade-in">
-            <div class="about-text">
-                <p style="text-align: left;">[노원사진관 사진 촬영, 영상 촬영 및 편집]<br>송현규 (Luka Song)</p>
-                
-                <p>미국 보스톤 New England School of Photography 졸업/광고사진 최우수학생 졸업
-                <br>호주 시드니 Victory Institute - Graphic Design</p>
-                <p>호주 시드니 Story Garden Studio 사진작가 / 호주 한국일보 편집디자이너 / 사진강의(숙명여대 평생교육원, 롯데백화점, AK Plaza, NC백화점 외 다수)
-                <br>국내 가수 사진 촬영 및 음반 디자인 작업 다수 / 광고사진 및 디자인 작업 / EST Design Company 대표 / Luce&Bambino Studio 대표 / PDR그룹전(미국) / Conscious개인전</p>
-                <p>:: 서울 노원구 동일로 1393 일신프라자 B1 (노원역 인근)<br>:: Tel: 02-930-5968</p>
-            </div>
-            
-            <div class="about-video">
-                <video autoplay muted loop playsinline aria-label="소금스튜디오 소개 동영상">
-                    <source src="video/salt_02.mp4" type="video/mp4">
-                    브라우저가 동영상 재생을 지원하지 않습니다.
-                </video>
-            </div>
-            
-        </div>
-    </section>
-
-    <section id="gallery">
-        <h2 class="section-title fade-in">Photography</h2>
-        <!-- 🌟 Image Alt 태그 키워드 최적화 (검색엔진 이미지 색인용) 🌟 -->
-        <div class="gallery-grid fade-in">
-            <div class="gallery-item"><img src="photo/01sg.jpg" alt="노원사진관 소금스튜디오 프로필사진 샘플 1"></div>
-            <div class="gallery-item"><img src="photo/10a1a.png" alt="노원역증명사진 고품격 보정 샘플 2"></div>
-            <div class="gallery-item"><img src="photo/10a2a.png" alt="노원역여권사진 규정 맞춤 촬영 샘플 3"></div>
-            <div class="gallery-item"><img src="photo/10aa.png" alt="노원역수능사진 및 취업사진 샘플 4"></div>
-            <div class="gallery-item"><img src="photo/10asa.png" alt="노원역프로필사진 컬러증명 샘플 5"></div>
-            <div class="gallery-item"><img src="photo/04sg.jpg" alt="노원가족사진 베이직 패키지 촬영 6"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_5887.jpg" alt="노원사진관 인물사진 스튜디오 샘플 7"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_6736.jpg" alt="노원역증명사진 자연스러운 피부 보정 8"></div>
-            <div class="gallery-item"><img src="photo/asdd.jpg" alt="노원역프로필사진 화보 연출 샘플 9"></div>
-            <div class="gallery-item"><img src="photo/IMG_1089.jpg" alt="노원가족사진 액자 제작 샘플 10"></div>
-            <div class="gallery-item"><img src="photo/2222.jpg" alt="노원역여권사진 비자사진 촬영 11"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_9360.jpg" alt="노원역수능사진 학생증 사진 샘플 12"></div>
-            <div class="gallery-item"><img src="photo/song_copy.jpg" alt="노원사진관 작가 프로필 촬영 13"></div>
-            <div class="gallery-item"><img src="photo/46_IMG_2941.jpg" alt="노원가족사진 리마인드 웨딩 샘플 14"></div>
-            <div class="gallery-item"><img src="photo/02.jpg" alt="노원역증명사진 이력서 사진 샘플 15"></div>
-            <div class="gallery-item"><img src="photo/08.png" alt="노원역프로필사진 아티스트 포트폴리오 16"></div>
-            <div class="gallery-item"><img src="photo/CF047038_re.jpg" alt="노원사진관 고급 인화 샘플 17"></div>
-            <div class="gallery-item"><img src="photo/CF047067re.jpg" alt="노원역여권사진 해외비자 규정 샘플 18"></div>
-            <div class="gallery-item"><img src="photo/CF047619_re.jpg" alt="노원가족사진 커플사진 촬영 19"></div>
-            <div class="gallery-item"><img src="photo/IMG_0908_re.jpg" alt="노원역수능사진 수시 이력서 샘플 20"></div>
-            <div class="gallery-item"><img src="photo/IMG_1917.jpg" alt="노원역프로필사진 연주회 프로필 21"></div>
-            <div class="gallery-item"><img src="photo/IMG_2224_re.jpg" alt="노원사진관 흑백 복고 촬영 22"></div>
-            <div class="gallery-item"><img src="photo/IMG_2229a.jpg" alt="노원역증명사진 취업스페셜 보정 23"></div>
-            <div class="gallery-item"><img src="photo/IMG_2386.JPG" alt="노원가족사진 장수사진 액자 24"></div>
-            <div class="gallery-item"><img src="photo/IMG_4351_re.jpg" alt="노원역여권사진 빠른출력 샘플 25"></div>
-            <div class="gallery-item"><img src="photo/IMG_6359.jpg" alt="노원역프로필사진 모노톤 연출 26"></div>
-            <div class="gallery-item"><img src="photo/IMG_6620.JPG" alt="노원역수능사진 학생 증명 27"></div>            
-            <div class="gallery-item"><img src="photo/IMG_8326.JPG" alt="노원사진관 촬영 스튜디오 샘플 28"></div>
-            <div class="gallery-item"><img src="photo/IMG_9466.jpg" alt="노원가족사진 대가족 기념 촬영 29"></div>
-            <div class="gallery-item"><img src="photo/Main.JPG" alt="노원역프로필사진 대표 포트폴리오 30"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_0832.jpg" alt="노원역증명사진 퍼스널컬러 증명 31"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_1069.jpg" alt="노원역여권사진 운전면허사진 32"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_2470.jpg" alt="노원가족사진 부부 기념 촬영 33"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_6771.jpg" alt="노원역수능사진 원서접수용 사진 34"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_9360.jpg" alt="노원역프로필사진 학사모 촬영 35"></div>
-            <div class="gallery-item"><img src="photo/re_IMG_9865.jpg" alt="노원사진관 상업 제품 촬영 36"></div>
-            <div class="gallery-item"><img src="photo/reCF045585.jpg" alt="노원역증명사진 승무원 이력서 37"></div>
-            <div class="gallery-item"><img src="photo/Untitled-1.jpg" alt="노원가족사진 이벤트 패키지 38"></div>
-            <div class="gallery-item"><img src="photo/112.png" alt="노원역여권사진 규정 맞춤 39"></div>
-            <div class="gallery-item"><img src="photo/Untitled-2.jpg" alt="노원역프로필사진 개인 스냅 40"></div>
-            <div class="gallery-item"><img src="photo/Untitled-4.jpg" alt="노원사진관 스튜디오 포트폴리오 41"></div>
-        </div>
-    </section>
-
-    <!-- Price 섹션 (SEO 키워드 자연스럽게 통합) -->
-    <section id="packages">
-        <h2 class="section-title fade-in">Price</h2>
-        <div class="packages fade-in">
-            <div class="package-card">
-                <h3>ID & Passport</h3>
-                <ul>
-                    <li>노원역 여권, 증명사진 (기본보정/보정파일)&nbsp;&nbsp;&nbsp;₩25,000</li>
-                    <li>노원역 취업사진 (스페셜 보정)&nbsp;&nbsp;&nbsp;₩35,000</li>
-                    <li>노원역 증명, 여권사진 혼합&nbsp;&nbsp;&nbsp;₩35,000</li>
-                    <li>노원역 해외 비자, 여권사진&nbsp;&nbsp;&nbsp;₩30,000</li>
-                    <li>노원역 수능사진 및 기타 별도 문의</li>
-                </ul>
-            </div>
-            <div class="package-card">
-                <h3>Family</h3>
-                <ul>
-                    <li>노원 베이직 가족사진 (3인 기준)&nbsp;&nbsp;&nbsp;₩60,000<br>&nbsp;&nbsp;&nbsp;&nbsp;선택 1cut 기본 보정 / 5R인화 기본<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;가족 1인 추가&nbsp;&nbsp;&nbsp;₩10,000 <br>&nbsp;&nbsp;&nbsp;&nbsp;(다양한 액자 별도 주문 제작 가능) </li>
-                    <li>노원 이벤트 가족사진 (11R 액자 포함)&nbsp;&nbsp;&nbsp;₩110,000</li>
-                    <li>노원 장수사진 (11R 액자 포함)&nbsp;&nbsp;&nbsp;₩80,000</li>
-                    <li>부부, 커플사진 (선택 1cut / 5R 인화)&nbsp;&nbsp;&nbsp;₩55,000</li>
-                </ul>
-            </div>
-            <div class="package-card">
-                <h3>Profile & Products</h3>
-                <ul>
-                    <li>노원역 일반 프로필사진&nbsp;&nbsp;&nbsp;₩50,000<br>&nbsp;&nbsp;&nbsp;&nbsp;(선택 1cut / 보정 파일)<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;추가 컷&nbsp;&nbsp;&nbsp;₩40,000 <br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;(추가 선택 5장 이상 시 전체 원본 파일 제공)</li>
-                    <li>흑백 복고 기념 촬영 &nbsp;&nbsp;&nbsp;₩50,000<br>&nbsp;&nbsp;&nbsp;&nbsp;(선택 1cut / 보정 파일)</li>
-                    <li>상업/제품 사진&nbsp;&nbsp;&nbsp; (별도 문의) </li>
-                    <li>상세 견적은 별도 문의</li>
-                </ul>
+    <main id="main">
+        <div class="hero" data-scroll="exit">
+            <picture class="hero-media">
+                <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="photo/opt/hero-portrait.webp">
+                <source media="(max-aspect-ratio: 1/1)" srcset="photo/opt/hero-portrait.jpg">
+                <source type="image/webp" srcset="photo/opt/hero.webp">
+                <img src="photo/opt/hero.jpg" alt="" width="1920" height="1080" fetchpriority="high" onload="this.parentNode.classList.add('is-ready')">
+            </picture>
+            <div class="hero-text">
+                <div class="hero-copy">
+                    <h1>Salt Studio</h1>
+                    <p>프로필사진 · 노원역증명사진 · 노원가족사진 전문 스튜디오</p>
+                    <p><a href="tel:+82-2-930-5968" class="tel-link">Tel 02.930.5968</a></p>
+                </div>
             </div>
         </div>
-    </section>
 
-    <div id="imageModal" class="modal" role="dialog" aria-modal="true" aria-label="포트폴리오 사진 갤러리">
+        <section id="about">
+            <div class="about-content">
+                <div class="about-text">
+                    <p class="fade-in" data-reveal-batch style="text-align: left;">[노원사진관 사진 촬영, 영상 촬영 및 편집]<br>송현규 (Luka Song)</p>
+
+                    <p class="fade-in" data-reveal-batch>미국 보스톤 New England School of Photography 졸업/광고사진 최우수학생 졸업
+                    <br>호주 시드니 Victory Institute - Graphic Design</p>
+                    <p class="fade-in" data-reveal-batch>호주 시드니 Story Garden Studio 사진작가 / 호주 한국일보 편집디자이너 / 사진강의(숙명여대 평생교육원, 롯데백화점, AK Plaza, NC백화점 외 다수)
+                    <br>국내 가수 사진 촬영 및 음반 디자인 작업 다수 / 광고사진 및 디자인 작업 / EST Design Company 대표 / Luce&amp;Bambino Studio 대표 / PDR그룹전(미국) / Conscious개인전</p>
+                    <p class="fade-in" data-reveal-batch>:: <a href="https://naver.me/FBMz03OK" class="map-link" target="_blank" rel="noopener noreferrer">서울 노원구 동일로 1393 일신프라자 B1 (노원역 인근)</a><br>:: Tel: <a href="tel:+82-2-930-5968" class="tel-link">02-930-5968</a></p>
+                </div>
+
+                <div class="about-video" data-scroll="enter">
+                    <video id="aboutVideo" muted loop playsinline controls preload="none" poster="video/salt_02-poster.jpg" aria-label="소금스튜디오 소개 동영상">
+                        <source src="video/salt_02-web.mp4" type="video/mp4">
+                        브라우저가 동영상 재생을 지원하지 않습니다.
+                    </video>
+                    <button type="button" class="media-toggle is-paused" id="aboutVideoToggle" aria-label="소개 영상 재생">
+                        <span class="media-toggle-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="gallery">
+            <h2 class="section-title fade-in">Photography</h2>
+            <!-- 🌟 Image Alt 태그 키워드 최적화 (검색엔진 이미지 색인용) 🌟 -->
+            <!-- 목록에는 가벼운 썸네일(photo/thumb), 확대 보기에는 원본(링크 주소)을 사용합니다 -->
+            <div class="gallery-grid">
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/01sg.jpg" data-w="980" data-h="640"><img src="photo/thumb/01sg.webp" width="600" height="392" alt="노원사진관 소금스튜디오 프로필사진 샘플 1" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/10a1a.png" data-w="980" data-h="640"><img src="photo/thumb/10a1a.webp" width="600" height="392" alt="노원역증명사진 고품격 보정 샘플 2" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/10a2a.png" data-w="980" data-h="640"><img src="photo/thumb/10a2a.webp" width="600" height="392" alt="노원역여권사진 규정 맞춤 촬영 샘플 3" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/10aa.png" data-w="980" data-h="640"><img src="photo/thumb/10aa.webp" width="600" height="392" alt="노원역수능사진 및 취업사진 샘플 4" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/10asa.png" data-w="980" data-h="640"><img src="photo/thumb/10asa.webp" width="600" height="392" alt="노원역프로필사진 컬러증명 샘플 5" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/04sg.jpg" data-w="980" data-h="640"><img src="photo/thumb/04sg.webp" width="600" height="392" alt="노원가족사진 베이직 패키지 촬영 6" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_5887.jpg" data-w="653" data-h="980"><img src="photo/thumb/re_IMG_5887.webp" width="600" height="900" alt="노원사진관 인물사진 스튜디오 샘플 7" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_6736.jpg" data-w="772" data-h="980"><img src="photo/thumb/re_IMG_6736.webp" width="600" height="762" alt="노원역증명사진 자연스러운 피부 보정 8" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/asdd.jpg" data-w="653" data-h="980"><img src="photo/thumb/asdd.webp" width="600" height="900" alt="노원역프로필사진 화보 연출 샘플 9" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_1089.jpg" data-w="764" data-h="980"><img src="photo/thumb/IMG_1089.webp" width="600" height="770" alt="노원가족사진 액자 제작 샘플 10" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/2222.jpg" data-w="1000" data-h="667"><img src="photo/thumb/2222.webp" width="600" height="400" alt="노원역여권사진 비자사진 촬영 11" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_9360.jpg" data-w="900" data-h="1158"><img src="photo/thumb/re_IMG_9360.webp" width="600" height="772" alt="노원역수능사진 학생증 사진 샘플 12" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/song_copy.jpg" data-w="1000" data-h="847"><img src="photo/thumb/song_copy.webp" width="600" height="508" alt="노원사진관 작가 프로필 촬영 13" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/46_IMG_2941.jpg" data-w="700" data-h="935"><img src="photo/thumb/46_IMG_2941.webp" width="600" height="801" alt="노원가족사진 리마인드 웨딩 샘플 14" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/02.jpg" data-w="1300" data-h="456"><img src="photo/thumb/02.webp" width="600" height="210" alt="노원역증명사진 이력서 사진 샘플 15" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/08.png" data-w="980" data-h="640"><img src="photo/thumb/08.webp" width="600" height="392" alt="노원역프로필사진 아티스트 포트폴리오 16" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/CF047038_re.jpg" data-w="1000" data-h="809"><img src="photo/thumb/CF047038_re.webp" width="600" height="485" alt="노원사진관 고급 인화 샘플 17" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/CF047067re.jpg" data-w="980" data-h="1233"><img src="photo/thumb/CF047067re.webp" width="600" height="755" alt="노원역여권사진 해외비자 규정 샘플 18" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/CF047619_re.jpg" data-w="1000" data-h="750"><img src="photo/thumb/CF047619_re.webp" width="600" height="450" alt="노원가족사진 커플사진 촬영 19" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_0908_re.jpg" data-w="600" data-h="900"><img src="photo/thumb/IMG_0908_re.webp" width="600" height="900" alt="노원역수능사진 수시 이력서 샘플 20" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_1917.jpg" data-w="900" data-h="600"><img src="photo/thumb/IMG_1917.webp" width="600" height="400" alt="노원역프로필사진 연주회 프로필 21" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_2224_re.jpg" data-w="900" data-h="600"><img src="photo/thumb/IMG_2224_re.webp" width="600" height="400" alt="노원사진관 흑백 복고 촬영 22" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_2229a.jpg" data-w="1000" data-h="675"><img src="photo/thumb/IMG_2229a.webp" width="600" height="405" alt="노원역증명사진 취업스페셜 보정 23" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_2386.JPG" data-w="700" data-h="928"><img src="photo/thumb/IMG_2386.webp" width="600" height="795" alt="노원가족사진 장수사진 액자 24" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_4351_re.jpg" data-w="670" data-h="1005"><img src="photo/thumb/IMG_4351_re.webp" width="600" height="900" alt="노원역여권사진 빠른출력 샘플 25" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_6359.jpg" data-w="960" data-h="640"><img src="photo/thumb/IMG_6359.webp" width="600" height="400" alt="노원역프로필사진 모노톤 연출 26" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_6620.JPG" data-w="680" data-h="1020"><img src="photo/thumb/IMG_6620.webp" width="600" height="900" alt="노원역수능사진 학생 증명 27" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_8326.JPG" data-w="670" data-h="1005"><img src="photo/thumb/IMG_8326.webp" width="600" height="900" alt="노원사진관 촬영 스튜디오 샘플 28" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/IMG_9466.jpg" data-w="900" data-h="600"><img src="photo/thumb/IMG_9466.webp" width="600" height="400" alt="노원가족사진 대가족 기념 촬영 29" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/Main.JPG" data-w="680" data-h="1020"><img src="photo/thumb/Main.webp" width="600" height="900" alt="노원역프로필사진 대표 포트폴리오 30" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_0832.jpg" data-w="680" data-h="1020"><img src="photo/thumb/re_IMG_0832.webp" width="600" height="900" alt="노원역증명사진 퍼스널컬러 증명 31" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_1069.jpg" data-w="700" data-h="973"><img src="photo/thumb/re_IMG_1069.webp" width="600" height="834" alt="노원역여권사진 운전면허사진 32" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_2470.jpg" data-w="1000" data-h="1358"><img src="photo/thumb/re_IMG_2470.webp" width="600" height="815" alt="노원가족사진 부부 기념 촬영 33" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/web/re_IMG_6771.jpg" data-w="1316" data-h="1800"><img src="photo/thumb/re_IMG_6771.webp" width="600" height="821" alt="노원역수능사진 원서접수용 사진 34" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_9360.jpg" data-w="900" data-h="1158"><img src="photo/thumb/re_IMG_9360.webp" width="600" height="772" alt="노원역프로필사진 학사모 촬영 35" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/re_IMG_9865.jpg" data-w="960" data-h="675"><img src="photo/thumb/re_IMG_9865.webp" width="600" height="422" alt="노원사진관 상업 제품 촬영 36" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/reCF045585.jpg" data-w="1000" data-h="750"><img src="photo/thumb/reCF045585.webp" width="600" height="450" alt="노원역증명사진 승무원 이력서 37" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/Untitled-1.jpg" data-w="1000" data-h="714"><img src="photo/thumb/Untitled-1.webp" width="600" height="428" alt="노원가족사진 이벤트 패키지 38" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/112.png" data-w="1000" data-h="664"><img src="photo/thumb/112.webp" width="600" height="398" alt="노원역여권사진 규정 맞춤 39" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/Untitled-2.jpg" data-w="1200" data-h="1800"><img src="photo/thumb/Untitled-2.webp" width="600" height="900" alt="노원역프로필사진 개인 스냅 40" loading="lazy" decoding="async"></a></div>
+                <div class="gallery-item fade-in" data-reveal-batch><a class="gallery-link" href="photo/Untitled-4.jpg" data-w="1200" data-h="1800"><img src="photo/thumb/Untitled-4.webp" width="600" height="900" alt="노원사진관 스튜디오 포트폴리오 41" loading="lazy" decoding="async"></a></div>
+            </div>
+        </section>
+
+        <!-- Price 섹션 (SEO 키워드 자연스럽게 통합) -->
+        <section id="packages">
+            <h2 class="section-title fade-in">Price</h2>
+            <div class="packages">
+                <div class="package-card fade-in" data-reveal-batch>
+                    <h3>ID & Passport</h3>
+                    <ul>
+                        <li><span class="pkg-name">노원역 여권, 증명사진 (기본보정/보정파일)</span><span class="pkg-price">₩25,000</span></li>
+                        <li><span class="pkg-name">노원역 취업사진 (스페셜 보정)</span><span class="pkg-price">₩35,000</span></li>
+                        <li><span class="pkg-name">노원역 증명, 여권사진 혼합</span><span class="pkg-price">₩35,000</span></li>
+                        <li><span class="pkg-name">노원역 해외 비자, 여권사진</span><span class="pkg-price">₩30,000</span></li>
+                        <li><span class="pkg-name">노원역 수능사진 및 기타 별도 문의</span></li>
+                    </ul>
+                </div>
+                <div class="package-card fade-in" data-reveal-batch>
+                    <h3>Family</h3>
+                    <ul>
+                        <li>
+                            <span class="pkg-name">노원 베이직 가족사진 (3인 기준)</span><span class="pkg-price">₩60,000</span>
+                            <span class="pkg-note">선택 1cut 기본 보정 / 5R인화 기본</span>
+                            <span class="pkg-note pkg-sub"><span>가족 1인 추가</span><span class="pkg-price">₩10,000</span></span>
+                            <span class="pkg-note">(다양한 액자 별도 주문 제작 가능)</span>
+                        </li>
+                        <li><span class="pkg-name">노원 이벤트 가족사진 (11R 액자 포함)</span><span class="pkg-price">₩110,000</span></li>
+                        <li><span class="pkg-name">노원 장수사진 (11R 액자 포함)</span><span class="pkg-price">₩80,000</span></li>
+                        <li><span class="pkg-name">부부, 커플사진 (선택 1cut / 5R 인화)</span><span class="pkg-price">₩55,000</span></li>
+                    </ul>
+                </div>
+                <div class="package-card fade-in" data-reveal-batch>
+                    <h3>Profile & Products</h3>
+                    <ul>
+                        <li>
+                            <span class="pkg-name">노원역 일반 프로필사진</span><span class="pkg-price">₩50,000</span>
+                            <span class="pkg-note">(선택 1cut / 보정 파일)</span>
+                            <span class="pkg-note pkg-sub"><span>추가 컷</span><span class="pkg-price">₩40,000</span></span>
+                            <span class="pkg-note">(추가 선택 5장 이상 시 전체 원본 파일 제공)</span>
+                        </li>
+                        <li>
+                            <span class="pkg-name">흑백 복고 기념 촬영</span><span class="pkg-price">₩50,000</span>
+                            <span class="pkg-note">(선택 1cut / 보정 파일)</span>
+                        </li>
+                        <li><span class="pkg-name">상업/제품 사진</span><span class="pkg-price">(별도 문의)</span></li>
+                        <li><span class="pkg-name">상세 견적은 별도 문의</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 하단 고객 후기 섹션 -->
+        <section id="reviews">
+            <h2 class="reviews-title fade-in">방문자 후기</h2>
+
+            <div class="reviews-container" id="reviewsContainer">
+                <!-- JavaScript를 통해 27개 데이터 중 무작위로 9개의 후기가 동적으로 채워집니다 -->
+            </div>
+            <p class="visually-hidden" id="reviewsStatus" role="status" aria-live="polite"></p>
+
+            <div class="refresh-btn-area fade-in">
+                <button type="button" class="refresh-btn" id="refreshReviewsBtn"><span class="refresh-icon" aria-hidden="true">↺</span> 다른 후기 더보기</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="imageModal" class="modal" role="dialog" aria-modal="true" aria-label="포트폴리오 사진 갤러리" hidden>
         <button type="button" class="close-modal" aria-label="닫기">&times;</button>
 
         <div class="lb-stage" id="lbStage">
             <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="이전 사진">&#10094;</button>
-            <img id="expandedImg" src="" alt="확대된 사진관 포트폴리오 이미지">
+            <img id="expandedImg" src="data:," alt="" decoding="async">
+            <span class="lb-loader" aria-hidden="true"></span>
             <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="다음 사진">&#10095;</button>
         </div>
 
         <div class="lb-bottom">
-            <p class="lb-counter"><span id="lbIndex">1</span> / <span id="lbTotal">1</span></p>
+            <p class="lb-counter" aria-live="polite" aria-atomic="true"><span id="lbIndex">1</span> / <span id="lbTotal">1</span></p>
             <!-- 썸네일은 갤러리 이미지로부터 자동 생성됩니다 -->
             <div class="lb-thumbs" id="lbThumbs" aria-label="사진 목록"></div>
         </div>
     </div>
 
-    <!-- 하단 고객 후기 섹션 -->
-    <section id="reviews">
-        <h2 class="reviews-title fade-in">방문자 후기</h2>
-        
-        <div class="reviews-container fade-in" id="reviewsContainer">
-            <!-- JavaScript를 통해 27개 데이터 중 무작위로 9개의 후기가 동적으로 채워집니다 -->
-        </div>
-
-        <div class="refresh-btn-area fade-in">
-            <button class="refresh-btn" id="refreshReviewsBtn" aria-label="다른 방문자 후기 더보기">↺ 다른 후기 더보기</button>
-        </div>
-    </section>
-
     <!-- 푸터 컴포넌트 (assets/site.js 가 렌더링) -->
     <div data-site-footer></div>
 
     <script>
-        const fadeElements = document.querySelectorAll('.fade-in');
-        const appearOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
-        const appearOnScroll = new IntersectionObserver(function(entries, observer) {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            });
-        }, appearOptions);
-        fadeElements.forEach(el => appearOnScroll.observe(el));
+    document.addEventListener('DOMContentLoaded', function () {
+        const Salt = window.Salt;
+        if (!Salt) return; // 공용 스크립트를 못 받은 경우: 기본 동작(링크 · 기본 영상 컨트롤)만 사용
 
-        /* --- 포트폴리오 라이트박스 갤러리 --- */
+        /* =========================================================
+           About 영상: 화면에 보일 때만 재생, 직접 멈출 수 있음
+           ========================================================= */
+        const aboutVideo = document.getElementById('aboutVideo');
+        const aboutToggle = document.getElementById('aboutVideoToggle');
+        aboutVideo.controls = false; // 스크립트가 있으면 화면 속 버튼으로 제어 (없으면 기본 컨트롤)
+        let aboutUserPaused = Salt.env.reduced; // 동작 줄이기 설정이면 처음엔 멈춘 상태
+        let aboutInView = false;
+
+        function syncAboutVideo() {
+            const shouldPlay = aboutInView && !aboutUserPaused && !document.hidden;
+            if (shouldPlay && aboutVideo.paused) {
+                const p = aboutVideo.play();
+                if (p && p.catch) p.catch(() => setAboutToggle(true));
+            } else if (!shouldPlay && !aboutVideo.paused) {
+                aboutVideo.pause();
+            }
+        }
+        function setAboutToggle(paused) {
+            aboutToggle.classList.toggle('is-paused', paused);
+            aboutToggle.setAttribute('aria-label', paused ? '소개 영상 재생' : '소개 영상 일시정지');
+        }
+        aboutVideo.addEventListener('play', () => setAboutToggle(false));
+        aboutVideo.addEventListener('pause', () => setAboutToggle(true));
+        aboutToggle.addEventListener('click', () => {
+            aboutUserPaused = !aboutVideo.paused;
+            if (!aboutUserPaused) aboutInView = true;
+            syncAboutVideo();
+        });
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                aboutInView = entries[0].isIntersecting;
+                syncAboutVideo();
+            }, { rootMargin: '150px 0px' }).observe(aboutVideo);
+        } else {
+            aboutInView = true;
+            syncAboutVideo();
+        }
+        document.addEventListener('visibilitychange', syncAboutVideo);
+
+        // 레터박스: 다 열리면 고정(스크롤을 되돌려도 다시 닫히지 않음), 버튼 포커스·직접 재생 시 즉시 열림
+        const aboutBox = aboutVideo.closest('.about-video');
+        const latchAbout = () => aboutBox.classList.add('is-latched');
+        Salt.onScroll(aboutBox, (p) => { if (p >= 0.625) latchAbout(); });
+        aboutBox.addEventListener('focusin', latchAbout);
+        aboutToggle.addEventListener('click', latchAbout);
+
+        /* =========================================================
+           갤러리: 사진을 다 받은 칸부터 '현상' 시작
+           ========================================================= */
+        const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+        // 화면에 들어왔고(.visible) 파일도 받은(.is-loaded) 칸만 현상을 시작하고,
+        // 현상이 끝난 뒤에야 호버 반응을 원래 속도로 돌린다 (화면 밖에서 먼저 끝나 버리지 않도록)
+        const develop = (item) => {
+            if (item.dataset.developing) return;
+            if (!item.classList.contains('visible') || !item.classList.contains('is-loaded')) return;
+            item.dataset.developing = '1';
+            const delay = parseFloat(item.style.getPropertyValue('--d')) || 0;
+            setTimeout(() => item.classList.add('is-developed'), 1900 + delay);
+        };
+        const classWatch = 'MutationObserver' in window
+            ? new MutationObserver((records) => records.forEach((r) => develop(r.target)))
+            : null;
+        galleryItems.forEach((item) => {
+            const img = item.querySelector('img');
+            if (classWatch) classWatch.observe(item, { attributes: true, attributeFilter: ['class'] });
+            const done = () => {
+                item.classList.add('is-loaded');
+                develop(item);
+            };
+            if (img.complete && img.naturalWidth) done();
+            else {
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', () => item.classList.add('is-loaded', 'is-developed'), { once: true });
+            }
+        });
+
+        /* =========================================================
+           포트폴리오 라이트박스
+           ========================================================= */
         const modal = document.getElementById('imageModal');
         const expandedImg = document.getElementById('expandedImg');
-        const closeModalBtn = document.querySelector('.close-modal');
+        const closeModalBtn = modal.querySelector('.close-modal');
         const lbStage = document.getElementById('lbStage');
         const lbPrev = document.getElementById('lbPrev');
         const lbNext = document.getElementById('lbNext');
         const lbThumbs = document.getElementById('lbThumbs');
         const lbIndexEl = document.getElementById('lbIndex');
         const lbTotalEl = document.getElementById('lbTotal');
-        const galleryImages = Array.from(document.querySelectorAll('.gallery-item img'));
 
+        const photos = Array.from(document.querySelectorAll('.gallery-link')).map((link) => {
+            const thumb = link.querySelector('img');
+            return {
+                link,
+                thumb,
+                full: link.getAttribute('href'),
+                w: Number(link.getAttribute('data-w')) || thumb.naturalWidth || 1000,
+                h: Number(link.getAttribute('data-h')) || thumb.naturalHeight || 750,
+                alt: thumb.alt
+            };
+        });
+
+        const loadedFull = new Set();
         let currentIndex = 0;
+        let loadToken = 0;
+        let busyTimer = 0;
 
-        // 갤러리 이미지와 1:1로 대응하는 썸네일을 만들고 클릭 동작을 연결
-        galleryImages.forEach((img, i) => {
-            img.addEventListener('click', () => openLightbox(i));
+        const dialog = Salt.createDialog(modal, {
+            initialFocus: () => closeModalBtn,
+            hideDelay: 340,
+            // ESC·뒤로 가기로 닫을 때도 사진이 제자리(썸네일)로 돌아가도록
+            requestClose: () => closeLightbox(),
+            onClose: () => {
+                clearTimeout(busyTimer);
+                lbStage.classList.remove('is-busy');
+                drag = null;
+                expandedImg.style.transition = '';
+                // 끌던 위치 · 배경 투명도는 화면에서 완전히 사라진 뒤에 되돌림 (닫히는 도중에 튀지 않도록)
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => { if (!dialog.isOpen()) resetStage(); }, 380);
+            }
+        });
+        let resetTimer = 0;
+        function resetStage() {
+            expandedImg.getAnimations().forEach((a) => { if (!(window.CSSTransition && a instanceof CSSTransition)) a.cancel(); });
+            expandedImg.classList.remove('is-swapping');
+            expandedImg.style.transform = '';
+            modal.style.removeProperty('--lb-bg');
+            modal.classList.remove('is-closing');
+        }
+        // 확대 전환 애니메이션이 끝나면 클래스를 지워, 다시 열 때 저절로 재생되지 않도록
+        expandedImg.addEventListener('animationend', (e) => { if (e.animationName === 'zoomIn') expandedImg.classList.remove('is-swapping'); });
+
+        // 갤러리 이미지와 1:1로 대응하는 썸네일
+        photos.forEach((photo, i) => {
+            photo.link.addEventListener('click', (e) => {
+                // 새 탭으로 열기(Ctrl/⌘ 클릭 등)는 브라우저 기본 동작 유지
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                openLightbox(i);
+            });
 
             const thumb = document.createElement('button');
             thumb.type = 'button';
@@ -525,70 +1010,179 @@
             thumb.setAttribute('aria-label', (i + 1) + '번째 사진 보기');
 
             const thumbImg = document.createElement('img');
-            thumbImg.src = img.getAttribute('src');
+            thumbImg.src = photo.thumb.getAttribute('src');
             thumbImg.alt = '';
             thumbImg.loading = 'lazy';
+            thumbImg.decoding = 'async';
             thumb.appendChild(thumbImg);
 
             thumb.addEventListener('click', () => showImage(i));
             lbThumbs.appendChild(thumb);
         });
 
-        lbTotalEl.textContent = galleryImages.length;
-        if (galleryImages.length < 2) {
+        lbTotalEl.textContent = photos.length;
+        if (photos.length < 2) {
             lbPrev.style.display = 'none';
             lbNext.style.display = 'none';
         }
 
-        // 앞뒤 사진을 미리 받아두어 전환을 매끄럽게
+        // 화면에 맞는 크기를 미리 계산해 두면, 작은 사진 → 원본으로 바뀔 때 크기가 튀지 않음
+        function fitSize(photo) {
+            const cs = getComputedStyle(lbStage);
+            const maxW = lbStage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const maxH = lbStage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const scale = Math.min(1, maxW / photo.w, maxH / photo.h);
+            return { w: Math.max(1, Math.round(photo.w * scale)), h: Math.max(1, Math.round(photo.h * scale)) };
+        }
+        function applySize() {
+            const size = fitSize(photos[currentIndex]);
+            expandedImg.style.width = size.w + 'px';
+            expandedImg.style.height = size.h + 'px';
+        }
+
+        // 앞뒤 사진 원본을 미리 받아두어 넘길 때 바로 선명하게
         function preloadAround(index) {
-            [index + 1, index - 1].forEach(i => {
-                const near = galleryImages[(i + galleryImages.length) % galleryImages.length];
-                if (near) new Image().src = near.src;
+            [index + 1, index - 1].forEach((i) => {
+                const near = photos[(i + photos.length) % photos.length];
+                if (!near || loadedFull.has(near.full)) return;
+                const pre = new Image();
+                pre.onload = () => loadedFull.add(near.full);
+                pre.src = near.full;
             });
         }
 
-        function showImage(index) {
-            if (!galleryImages.length) return;
-            currentIndex = (index + galleryImages.length) % galleryImages.length;
+        function loadFull(photo, token) {
+            if (loadedFull.has(photo.full)) return;
+            clearTimeout(busyTimer);
+            busyTimer = setTimeout(() => { if (token === loadToken) lbStage.classList.add('is-busy'); }, 180);
 
-            const source = galleryImages[currentIndex];
-            expandedImg.classList.remove('is-swapping');
-            void expandedImg.offsetWidth; // 애니메이션 재시작
-            expandedImg.classList.add('is-swapping');
-            expandedImg.src = source.src;
-            expandedImg.alt = source.alt;
+            const pre = new Image();
+            pre.decoding = 'async';
+            const finish = (ok) => {
+                if (ok) loadedFull.add(photo.full);
+                if (token !== loadToken) return;
+                clearTimeout(busyTimer);
+                lbStage.classList.remove('is-busy');
+                if (ok) expandedImg.src = photo.full;
+                expandedImg.classList.remove('is-loading');
+            };
+            pre.onload = () => {
+                if (pre.decode) pre.decode().then(() => finish(true), () => finish(true));
+                else finish(true);
+            };
+            pre.onerror = () => finish(false);
+            pre.src = photo.full;
+        }
 
+        function updateChrome() {
             lbIndexEl.textContent = currentIndex + 1;
-
             const thumbs = lbThumbs.children;
             for (let i = 0; i < thumbs.length; i++) {
-                thumbs[i].classList.toggle('is-active', i === currentIndex);
+                const active = i === currentIndex;
+                thumbs[i].classList.toggle('is-active', active);
+                if (active) thumbs[i].setAttribute('aria-current', 'true');
+                else thumbs[i].removeAttribute('aria-current');
             }
-
             // 현재 썸네일을 스트립 가운데로
             const active = thumbs[currentIndex];
             if (active) {
                 lbThumbs.scrollTo({
                     left: active.offsetLeft - (lbThumbs.clientWidth - active.clientWidth) / 2,
-                    behavior: 'smooth'
+                    behavior: Salt.env.reduced ? 'auto' : 'smooth'
                 });
             }
+        }
 
+        /* mode: 'swap'(버튼·키보드, 기존 확대 전환) | 'slide-next' | 'slide-prev'(스와이프) | 'none' */
+        function showImage(index, mode = 'swap') {
+            if (!photos.length) return;
+            currentIndex = (index + photos.length) % photos.length;
+            const photo = photos[currentIndex];
+            const token = ++loadToken;
+
+            applySize();
+            const ready = loadedFull.has(photo.full);
+            // 이전 사진의 로딩 표시는 지움 (받는 중인 사진이면 loadFull 이 다시 켬)
+            clearTimeout(busyTimer);
+            lbStage.classList.remove('is-busy');
+            expandedImg.classList.toggle('is-loading', !ready);
+            expandedImg.src = ready ? photo.full : (photo.thumb.currentSrc || photo.thumb.src);
+            expandedImg.alt = photo.alt;
+
+            if (!Salt.env.reduced) {
+                if (mode === 'swap') {
+                    expandedImg.classList.remove('is-swapping');
+                    void expandedImg.offsetWidth; // 애니메이션 재시작
+                    expandedImg.classList.add('is-swapping');
+                } else if ((mode === 'slide-next' || mode === 'slide-prev') && expandedImg.animate) {
+                    const from = mode === 'slide-next' ? 60 : -60;
+                    expandedImg.animate(
+                        [{ transform: `translate3d(${from}px,0,0)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+                        { duration: 320, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                    );
+                }
+            }
+
+            updateChrome();
+            loadFull(photo, token);
             preloadAround(currentIndex);
         }
 
+        // 썸네일 위치에서 사진이 들어 올려지듯 커지며 열림 (잘린 4:3 칸 → 전체 사진)
+        // 닫을 때는 '지금 보이는 모습'(손가락으로 끌던 위치, 아직 끝나지 않은 열림 애니메이션)에서 출발해 칸으로 돌아감
+        function flip(fromEl, reverse) {
+            if (Salt.env.reduced || !fromEl || !expandedImg.animate) return null;
+            let live = null;
+            if (reverse) {
+                const cs = getComputedStyle(expandedImg);
+                live = {
+                    transform: cs.transform && cs.transform !== 'none' ? cs.transform : 'none',
+                    clipPath: cs.clipPath && cs.clipPath !== 'none' ? cs.clipPath : 'inset(0px 0px round 4px)'
+                };
+                expandedImg.getAnimations().forEach((a) => { if (!(window.CSSTransition && a instanceof CSSTransition)) a.cancel(); });
+                expandedImg.style.transform = '';
+            }
+            const from = fromEl.getBoundingClientRect();
+            const to = expandedImg.getBoundingClientRect();
+            const inView = from.width && to.width && from.bottom > 0 && from.top < window.innerHeight;
+            if (!inView) {
+                // 칸이 화면 밖이면 날아갈 곳이 없으므로, 보이던 자리에서 그대로 옅어짐
+                return reverse ? expandedImg.animate(
+                    [{ transform: live.transform, opacity: 1 }, { transform: live.transform, opacity: 0 }],
+                    { duration: 200, easing: 'linear', fill: 'forwards' }
+                ) : null;
+            }
+
+            const s = Math.max(from.width / to.width, from.height / to.height);
+            const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+            const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+            const insetX = Math.max(0, (to.width - from.width / s) / 2);
+            const insetY = Math.max(0, (to.height - from.height / s) / 2);
+
+            const start = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${insetY}px ${insetX}px round 0px)`, boxShadow: '0 0 0 rgba(0,0,0,0)' };
+            const end = { transform: 'none', clipPath: 'inset(0px 0px round 4px)', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' };
+            if (live) Object.assign(end, live);
+            return expandedImg.animate(reverse ? [end, start] : [start, end], {
+                duration: reverse ? 260 : 440,
+                easing: reverse ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.23, 1, 0.32, 1)',
+                fill: reverse ? 'forwards' : 'none'
+            });
+        }
+
         function openLightbox(index) {
-            // 먼저 화면을 열어야 썸네일 스트립 위치 계산이 정확해집니다
-            modal.classList.add('show');
-            document.body.classList.add('lb-open');
-            showImage(index);
-            closeModalBtn.focus();
+            const trigger = photos[index].link;
+            clearTimeout(resetTimer);
+            resetStage(); // 직전 닫힘 연출이 남아 있으면 정리
+            dialog.open(trigger);
+            showImage(index, 'none');
+            flip(photos[index].thumb, false);
         }
 
         function closeLightbox() {
-            modal.classList.remove('show');
-            document.body.classList.remove('lb-open');
+            if (!dialog.isOpen()) return;
+            const anim = flip(photos[currentIndex].thumb, true);
+            if (anim) modal.classList.add('is-closing'); // 사진이 돌아가는 동안 배경 · 버튼만 먼저 옅어짐
+            dialog.close();
         }
 
         lbPrev.addEventListener('click', () => showImage(currentIndex - 1));
@@ -600,35 +1194,101 @@
             if (e.target === modal || e.target === lbStage) closeLightbox();
         });
 
-        // 키보드: 좌우 방향키로 이동, ESC 로 닫기
+        // 키보드: 좌우 방향키로 이동, Home/End 처음·끝 (ESC 는 공용 다이얼로그 → closeLightbox)
         window.addEventListener('keydown', (e) => {
-            if (!modal.classList.contains('show')) return;
-            if (e.key === 'Escape') {
-                closeLightbox();
-            } else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                showImage(currentIndex + 1);
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                showImage(currentIndex - 1);
-            }
+            if (!dialog.isOpen()) return;
+            if (e.key === 'ArrowRight') { e.preventDefault(); showImage(currentIndex + 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); showImage(currentIndex - 1); }
+            else if (e.key === 'Home') { e.preventDefault(); showImage(0); }
+            else if (e.key === 'End') { e.preventDefault(); showImage(photos.length - 1); }
         });
 
-        // 모바일 스와이프로 이전/다음 사진
-        let touchStartX = 0, touchStartY = 0;
-        lbStage.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].clientX;
-            touchStartY = e.changedTouches[0].clientY;
-        }, { passive: true });
+        window.addEventListener('resize', () => { if (dialog.isOpen()) applySize(); });
 
-        lbStage.addEventListener('touchend', (e) => {
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-                showImage(currentIndex + (dx < 0 ? 1 : -1));
+        // 모바일: 손가락을 따라 사진이 움직이고, 놓으면 넘기기 / 아래로 쓸어내리면 닫기
+        let drag = null;
+        const pinchZoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;
+
+        // 두 번째 손가락이 닿는 등 끌기가 중간에 끊기면 사진 · 배경을 제자리로
+        function cancelDrag() {
+            if (drag && drag.axis) {
+                expandedImg.style.transition = '';
+                expandedImg.style.transform = '';
+                modal.style.removeProperty('--lb-bg');
             }
+            drag = null;
+        }
+
+        lbStage.addEventListener('touchstart', (e) => {
+            // 닫히는 중(사진이 칸으로 돌아가는 동안)에 다시 만져도 연출이 끊기지 않도록
+            if (!dialog.isOpen() || e.touches.length !== 1 || pinchZoomed()) { cancelDrag(); return; }
+            const t = e.touches[0];
+            drag = { x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, dy: 0, axis: null };
         }, { passive: true });
 
+        lbStage.addEventListener('touchmove', (e) => {
+            if (!drag || e.touches.length !== 1) { cancelDrag(); return; }
+            const t = e.touches[0];
+            drag.dx = t.clientX - drag.x;
+            drag.dy = t.clientY - drag.y;
+            if (!drag.axis && Math.hypot(drag.dx, drag.dy) > 10) {
+                drag.axis = Math.abs(drag.dx) > Math.abs(drag.dy) ? 'x' : 'y';
+            }
+            // 사진을 끄는 동안에는 브라우저의 스크롤·뒤로 가기 제스처가 끼어들지 않도록
+            if (drag.axis && e.cancelable) e.preventDefault();
+            if (Salt.env.reduced) return;
+            if (drag.axis === 'x') {
+                expandedImg.style.transition = 'none';
+                expandedImg.style.transform = `translate3d(${drag.dx}px, 0, 0)`;
+            } else if (drag.axis === 'y' && drag.dy > 0) {
+                const k = Math.min(drag.dy, 320);
+                expandedImg.style.transition = 'none';
+                expandedImg.style.transform = `translate3d(0, ${drag.dy}px, 0) scale(${1 - k / 1600})`;
+                modal.style.setProperty('--lb-bg', (0.95 * (1 - k / 480)).toFixed(3));
+            }
+        }, { passive: false });
+
+        lbStage.addEventListener('touchend', () => {
+            if (!drag) return;
+            const d = drag;
+            drag = null;
+            const dt = Math.max(1, performance.now() - d.t);
+            expandedImg.style.transition = '';
+
+            if (d.axis === 'x' && (Math.abs(d.dx) > 60 || Math.abs(d.dx) / dt > 0.45) && photos.length > 1) {
+                expandedImg.style.transform = '';
+                showImage(currentIndex + (d.dx < 0 ? 1 : -1), d.dx < 0 ? 'slide-next' : 'slide-prev');
+                return;
+            }
+            if (d.axis === 'y' && (d.dy > 110 || d.dy / dt > 0.6)) {
+                closeLightbox(); // 끌던 자리에서 그대로 칸으로 돌아감 (위치 · 배경을 먼저 되돌리면 한 번 튐)
+                return;
+            }
+            // 제자리로 (사진과 배경이 함께 부드럽게)
+            if (d.axis && !Salt.env.reduced) {
+                const current = expandedImg.style.transform;
+                const bg = getComputedStyle(modal).backgroundColor;
+                expandedImg.style.transform = '';
+                if (current && expandedImg.animate) {
+                    expandedImg.animate([{ transform: current }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+                }
+                if (d.axis === 'y' && modal.animate) {
+                    modal.animate([{ backgroundColor: bg }, { backgroundColor: 'rgba(0, 0, 0, 0.95)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+                }
+            }
+            modal.style.removeProperty('--lb-bg');
+        }, { passive: true });
+
+        lbStage.addEventListener('touchcancel', () => {
+            drag = null;
+            expandedImg.style.transition = '';
+            expandedImg.style.transform = '';
+            modal.style.removeProperty('--lb-bg');
+        }, { passive: true });
+
+        /* =========================================================
+           방문자 후기
+           ========================================================= */
         // --- 🌟 구글 SEO / 노원 지역 검색에 맞춘 27개 방문자 후기 데이터베이스 🌟 ---
         const reviewData = [
             { text: "노원역증명사진 찍으러 소금사진관 방문했는데, 작가님 보정 실력이 정말 최고예요! 과하지 않고 자연스러우면서도 깔끔하게 보정해주셔서 취업 이력서 바로 합격했습니다.", author: "김*진 님", type: "노원역증명사진 / 취업" },
@@ -660,36 +1320,94 @@
             { text: "여권 재발급 때문에 노원역여권사진 급하게 찍으러 갔는데 꼼꼼하고 빠른 출력 덕분에 무사히 접수했습니다!", author: "양*영 님", type: "노원역여권사진" }
         ];
 
-        function displayRandomReviews() {
-            const container = document.getElementById('reviewsContainer');
-            if (!container) return;
-
-            const shuffled = [...reviewData].sort(() => 0.5 - Math.random());
-            const selectedReviews = shuffled.slice(0, 9);
-
-            container.innerHTML = '';
-
-            selectedReviews.forEach(review => {
-                const card = document.createElement('div');
-                card.className = 'review-card';
-                card.innerHTML = `
-                    <div class="review-rating">★★★★★</div>
-                    <p class="review-text">"${review.text}"</p>
-                    <div class="review-footer">
-                        <span class="review-author">${review.author}</span>
-                        <span class="review-type">${review.type}</span>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        displayRandomReviews();
-
+        const REVIEWS_PER_PAGE = 9;
+        const reviewsContainer = document.getElementById('reviewsContainer');
+        const reviewsStatus = document.getElementById('reviewsStatus');
         const refreshBtn = document.getElementById('refreshReviewsBtn');
-        if (refreshBtn) {
-            refreshBtn.addEventListener('click', displayRandomReviews);
+        let shownReviews = [];
+
+        // 편향 없는 섞기 (Fisher–Yates)
+        function shuffle(list) {
+            const a = list.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
         }
+
+        // 직전에 보여 준 후기는 빼고 골라서, '다른 후기 더보기'가 항상 새 후기를 보여 주도록
+        function pickReviews() {
+            const fresh = reviewData.filter((r) => shownReviews.indexOf(r) < 0);
+            const pool = fresh.length >= REVIEWS_PER_PAGE ? fresh : reviewData;
+            shownReviews = shuffle(pool).slice(0, REVIEWS_PER_PAGE);
+            return shownReviews;
+        }
+
+        function buildReviewCard(review) {
+            const card = document.createElement('article');
+            card.className = 'review-card fade-in';
+            card.setAttribute('data-reveal-batch', '');
+
+            const rating = document.createElement('div');
+            rating.className = 'review-rating';
+            rating.innerHTML = '<span aria-hidden="true">★★★★★</span><span class="visually-hidden">별점 5점 만점에 5점</span>';
+
+            const text = document.createElement('p');
+            text.className = 'review-text';
+            text.textContent = '"' + review.text + '"';
+
+            const footer = document.createElement('div');
+            footer.className = 'review-footer';
+            const author = document.createElement('span');
+            author.className = 'review-author';
+            author.textContent = review.author;
+            const type = document.createElement('span');
+            type.className = 'review-type';
+            type.textContent = review.type;
+            footer.append(author, type);
+
+            card.append(rating, text, footer);
+            return card;
+        }
+
+        function renderReviews(withTransition) {
+            const picked = pickReviews();
+            const swap = () => {
+                reviewsContainer.textContent = '';
+                reviewsContainer.append(...picked.map(buildReviewCard));
+                Salt.reveal(reviewsContainer);
+            };
+
+            if (!withTransition || Salt.env.reduced) {
+                swap();
+                if (withTransition) reviewsStatus.textContent = '다른 방문자 후기 ' + picked.length + '개를 불러왔습니다.';
+                return;
+            }
+
+            // 흐려졌다가 새 후기가 차례로 등장 (높이 변화는 누른 직후에 한 번만 생기도록 바로 반영)
+            reviewsContainer.classList.add('is-leaving');
+            setTimeout(() => {
+                swap();
+                reviewsContainer.classList.remove('is-leaving');
+                reviewsStatus.textContent = '다른 방문자 후기 ' + picked.length + '개를 불러왔습니다.';
+            }, 220);
+        }
+
+        renderReviews(false);
+
+        refreshBtn.addEventListener('click', () => {
+            refreshBtn.classList.remove('is-spinning');
+            void refreshBtn.offsetWidth;
+            refreshBtn.classList.add('is-spinning');
+            renderReviews(true);
+            // 한 줄로 쌓이는 휴대폰에서는 새 후기가 화면 밖에서 바뀌므로 목록 처음으로 데려감
+            if (reviewsContainer.getBoundingClientRect().top < 0) {
+                document.getElementById('reviews').scrollIntoView({ behavior: Salt.env.reduced ? 'auto' : 'smooth', block: 'start' });
+            }
+        });
+        refreshBtn.addEventListener('animationend', () => refreshBtn.classList.remove('is-spinning'));
+    });
     </script>
 </body>
 </html>
